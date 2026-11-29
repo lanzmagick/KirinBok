@@ -9,13 +9,35 @@ interface MangaSourceContract {
     val name: String
     val language: String
 
+    suspend fun getBrowseFilters(): List<MangaSourceFilterGroup> = emptyList()
     suspend fun search(query: String): List<MangaSearchResult>
+    suspend fun search(query: String, selectedFilters: Map<String, List<String>>): List<MangaSearchResult> =
+        search(query)
     suspend fun getPopular(page: Int): List<MangaSearchResult> = search("")
+    suspend fun getPopular(page: Int, selectedFilters: Map<String, List<String>>): List<MangaSearchResult> =
+        getPopular(page)
     suspend fun getLatest(page: Int): List<MangaSearchResult> = search("")
+    suspend fun getLatest(page: Int, selectedFilters: Map<String, List<String>>): List<MangaSearchResult> =
+        getLatest(page)
     suspend fun getDetails(mangaId: String): MangaDetails
     suspend fun getChapters(mangaId: String): List<MangaChapter>
     suspend fun getPages(chapterUrl: String): List<MangaPage>
 }
+
+enum class MangaSourceFilterKind { CATEGORY, STATUS, OTHER }
+
+data class MangaSourceFilterOption(
+    val id: String,
+    val label: String,
+)
+
+data class MangaSourceFilterGroup(
+    val id: String,
+    val title: String,
+    val kind: MangaSourceFilterKind,
+    val options: List<MangaSourceFilterOption>,
+    val multiple: Boolean = false,
+)
 
 data class MangaSearchResult(
     val id: String,

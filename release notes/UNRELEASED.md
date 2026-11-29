@@ -64,3 +64,12 @@ The Manga screen is wired to the new gated registry, but the registry is empty u
 - Applied per-page source HTTP headers to visible and preloaded Manga images, while separating image cache keys by header set.
 - Added reader brightness presets, orientation selection, immersive full-screen mode, keep-screen-awake, double-tap zoom, and pinch-to-zoom.
 - Unit/device verification for these new paths is pending. They have not yet been exercised against a live extension or real device.
+
+
+## Phase 2 — Manga source filter preferences
+
+- Added an app-facing source filter model for category, status, and other source-defined filters.
+- Added per-source persistence for selected filter options, with stale/removed upstream values safely discarded.
+- Added source-filter UI chips and routed selected values through filtered search, Popular, and Latest contract methods.
+- Added unit tests for multi-select, single-select, saved-value cleanup, and duplicate option validation.
+- Live filter discovery and Mihon FilterList mapping remain pending until the KeiSource host runtime is integrated.

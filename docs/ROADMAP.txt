@@ -167,7 +167,8 @@ PHASE 2 — MANGA BROWSING AND READER
 -----------------------------------
 Status: IN PROGRESS — Manga discovery/detail/chapter UI, reader modes and preferences,
 cross-chapter navigation, page preloading, source-header-aware image loading,
-persistent progress, and controllable offline downloads are implemented. A compatible
+per-source browse filter preferences, persistent progress, and controllable offline
+downloads are implemented. A compatible
 KeiSource/Mihon host runtime and live source registration remain the blocking exit
 criteria; installed extension APKs are not yet executed by KirinBok.
 
@@ -179,8 +180,10 @@ criteria; installed extension APKs are not yet executed by KirinBok.
     views behind the registered-source interface.
 [x] Add Manga detail UI for cover, title, author, artist, description, genres,
     status, and source information.
-[ ] Add category/status filters and configurable source preferences where the
-    active source API supports them.
+[x] Add category/status filter contracts and persist configurable filter
+    selections separately for each Manga source.
+[ ] Map live Mihon/KeiSource category/status filters to the app contract after
+    the compatible host runtime is integrated.
 [ ] Verify live global and per-source search against installed Yuzono/Keiyoushi
     extensions after the host runtime is integrated.
 
@@ -229,7 +232,9 @@ IMPORTANT RUNTIME BOUNDARY
 The current Yuzono/Keiyoushi extension source format uses the newer KeiSource
 API family (libVersion 1.6). The host-side Manga contract and registry in
 KirinBok are only the app-facing adapter boundary; they are not a class loader
-and they do not execute third-party APKs. Implement the real, compatible host
+and they do not execute third-party APKs. Category/status filter groups can be
+persisted per source and passed into the contract, but their mapping to Mihon
+FilterList remains pending with the real host runtime. Implement the real, compatible host
 runtime and network bindings before checking the live-source exit criteria.
 Do not copy or port Mihon/Keiyoushi runtime components as a shortcut. Review the
 upstream licence, dependency graph, and binary/API compatibility before

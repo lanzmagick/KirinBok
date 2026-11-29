@@ -75,3 +75,10 @@ The Manga reader applies source-provided page headers to Coil image requests and
 Offline Manga transfers are coordinated independently from the Compose screen lifecycle. Pause preserves atomically written pages for resume; cancel deletes partial chapter data; retry is limited to two additional attempts for network I/O and retryable HTTP failures. The Downloads screen exposes transfer controls and per-chapter cleanup.
 
 The remaining Phase 2 blocker is still the actual KeiSource/Mihon libVersion 1.6 host runtime. Upstream extension classes depend on host API and network implementation classes, not just the app-facing Manga contract. Do not load an extension APK into a generic class loader until its complete host classpath, network bindings, dependency compatibility, security boundary, and licence/attribution review are in place and tested.
+
+
+## Phase 2 source filter preferences
+
+The app-facing Manga source contract now exposes optional category/status/other filter groups and filtered search, popular, and latest methods. Filter values are persisted per source, so choosing a different Manga source does not overwrite another source's preferences. The UI only renders groups supplied by the active source adapter and sanitizes stored selections if an upstream source changes its available options.
+
+This does not yet provide live Keiyoushi filter values: the runtime adapter must translate Mihon FilterList objects into these app-facing models once the compatible KeiSource host runtime is integrated.

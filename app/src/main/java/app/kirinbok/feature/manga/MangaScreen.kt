@@ -1,5 +1,7 @@
 package app.kirinbok.feature.manga
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -47,11 +49,14 @@ import app.kirinbok.data.library.LibraryEntry
 import app.kirinbok.data.library.LibraryStore
 import app.kirinbok.data.manga.MangaOfflineStore
 import app.kirinbok.data.manga.MangaReadingStore
+import app.kirinbok.data.manga.MangaSourcePreferencesStore
 import app.kirinbok.engine.extensions.ExtensionKind
 import app.kirinbok.engine.extensions.manga.MangaChapter
 import app.kirinbok.engine.extensions.manga.MangaDetails
 import app.kirinbok.engine.extensions.manga.MangaPage
 import app.kirinbok.engine.extensions.manga.MangaSearchResult
+import app.kirinbok.engine.extensions.manga.MangaSourceFilterGroup
+import app.kirinbok.engine.extensions.manga.MangaSourceFilterLogic
 import app.kirinbok.engine.extensions.manga.MangaSourceRegistry
 import app.kirinbok.engine.extensions.manga.RegisteredMangaSource
 import app.kirinbok.feature.manga.reader.MangaReaderScreen
@@ -72,6 +77,9 @@ fun MangaScreen(onOpenExtensions: () -> Unit) {
     var languageFilter by rememberSaveable { mutableStateOf("") }
     var selectedSourceId by rememberSaveable { mutableStateOf("all") }
     var browseMode by rememberSaveable { mutableStateOf(MangaBrowseMode.POPULAR) }
+    var browseFilterGroups by remember { mutableStateOf<List<MangaSourceFilterGroup>>(emptyList()) }
+    var selectedBrowseFilters by remember { mutableStateOf<Map<String, List<String>>>(emptyMap()) }
+    var browseFilterError by remember { mutableStateOf<String?>(null) }
     var results by remember { mutableStateOf<List<Pair<RegisteredMangaSource, MangaSearchResult>>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -83,7 +91,7 @@ fun MangaScreen(onOpenExtensions: () -> Unit) {
     var readerLoading by remember { mutableStateOf(false) }
     var reverseChapterOrder by rememberSaveable { mutableStateOf(true) }
 
-    LaunchedEffect(sources, query, languageFilter, selectedSourceId, browseMode) {
+    LaunchedEffect(sources, query, languageFilter, selectedSourceId, browseMode, selectedBrowseFilters) {
         if (selectedManga != null || selectedChapter != null) return@LaunchedEffect
         if (sources.isEmpty()) {
             results = emptyList()
@@ -99,10 +107,15 @@ fun MangaScreen(onOpenExtensions: () -> Unit) {
         val collected = mutableListOf<Pair<RegisteredMangaSource, MangaSearchResult>>()
         selected.forEach { registered ->
             try {
+                val sourceFilters = if (selectedSourceId == "all") {
+                    MangaSourcePreferencesStore.load(context, registered.source.id)
+                } else {
+                    selectedBrowseFilters
+                }
                 val entries = when {
-                    query.isNotBlank() -> registered.source.search(query.trim())
-                    browseMode == MangaBrowseMode.LATEST -> registered.source.getLatest(1)
-                    else -> registered.source.getPopular(1)
+                    query.isNotBlank() -> registered.source.search(query.trim(), sourceFilters)
+                    browseMode == MangaBrowseMode.LATEST -> registered.source.getLatest(1, sourceFilters)
+                    else -> registered.source.getPopular(1, sourceFilters)
                 }
                 collected += entries.map { registered to it }
             } catch (cancelled: CancellationException) {
@@ -113,6 +126,30 @@ fun MangaScreen(onOpenExtensions: () -> Unit) {
         }
         results = collected.distinctBy { it.first.source.id to it.second.id }
         loading = false
+    }
+
+    LaunchedEffect(sources, selectedSourceId) {
+        val registered = sources.firstOrNull { it.source.id.toString() == selectedSourceId }
+        browseFilterGroups = emptyList()
+        selectedBrowseFilters = emptyMap()
+        browseFilterError = null
+        if (registered != null) {
+            try {
+                val groups = registered.source.getBrowseFilters()
+                MangaSourceFilterLogic.validate(groups)
+                browseFilterGroups = groups
+                selectedBrowseFilters = MangaSourcePreferencesStore.saveAvailable(
+                    context,
+                    registered.source.id,
+                    MangaSourcePreferencesStore.load(context, registered.source.id),
+                    groups,
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (exception: Exception) {
+                browseFilterError = exception.message ?: "Unable to load this source's browse filters."
+            }
+        }
     }
 
     val selected = selectedManga
@@ -299,6 +336,47 @@ fun MangaScreen(onOpenExtensions: () -> Unit) {
                     label = { Text(registered.source.name + " • " + registered.source.language) },
                 )
             }
+        }
+        if (selectedSourceId != "all" && browseFilterGroups.isNotEmpty()) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Browse filters", style = MaterialTheme.typography.titleSmall)
+                    browseFilterGroups.forEach { group ->
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                group.title,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                group.options.forEach { option ->
+                                    FilterChip(
+                                        selected = option.id in selectedBrowseFilters[group.id].orEmpty(),
+                                        onClick = {
+                                            val updated = MangaSourceFilterLogic.toggle(
+                                                selectedBrowseFilters,
+                                                group,
+                                                option.id,
+                                            )
+                                            selectedBrowseFilters = updated
+                                            sources.firstOrNull { it.source.id.toString() == selectedSourceId }?.let {
+                                                MangaSourcePreferencesStore.save(context, it.source.id, updated)
+                                            }
+                                        },
+                                        label = { Text(option.label) },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        browseFilterError?.let { message ->
+            item { Text(message, color = MaterialTheme.colorScheme.error) }
         }
         if (loading) item { CircularProgressIndicator(Modifier.size(28.dp)) }
         error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
