@@ -4,6 +4,13 @@
 
 _Generated: 29 Nov 2026 • 19:42 MYT_
 
+## 29 Nov 2026 • 19:42 MYT — `e9db411`
+
+**Fix GitHub Actions expression escaping**  
+By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/e9db411e8d91409c40958696e76fabd4ce5a9a80)
+
+- ✏️ Updated: `.github/workflows/android.yml`
+
 ## 29 Nov 2026 • 19:42 MYT — `b683494`
 
 **Add KirinDL-style two-method APK release workflow**  
