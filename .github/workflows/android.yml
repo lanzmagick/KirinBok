@@ -1,6 +1,6 @@
 name: KirinBok APK Release
 
-run-name: ${{ inputs.run_title != '' && format('{0} — {1}', inputs.release_channel == 'prerelease' && 'Pre-release' || 'Stable', inputs.run_title) || (inputs.release_channel == 'prerelease' && 'KirinBok Pre-release' || 'KirinBok Stable') }}
+run-name: ${{ inputs.run_title != '' && format('{0} — {1}', inputs.release_channel == 'prerelease' && 'Pre-release' || 'Stable', inputs.run_title) || (inputs.release_channel == 'prerelease' && 'KirinBok Pre-release' || (inputs.release_channel == 'stable' && 'KirinBok Stable' || github.event.head_commit.message || 'KirinBok Release')) }}
 
 on:
   # Method 1: the repository owner runs this from Actions.
