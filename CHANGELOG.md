@@ -4,6 +4,13 @@
 
 _Generated: 29 Nov 2026 • 20:27 MYT_
 
+## 29 Nov 2026 • 20:27 MYT — `a42579c`
+
+**Add Android unit-test-only workflow**  
+By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/a42579ce700b4972ce83a77f3c677b1eeb6829d0)
+
+- ➕ Added: `.github/workflows/test.yml`
+
 ## 29 Nov 2026 • 20:27 MYT — `c5b23ff`
 
 **Sync Phase 1 roadmap with extension install flow**  
@@ -136,10 +143,3 @@ By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commi
 
 - ✏️ Updated: `docs/EXTENSIONS.md`
 - ✏️ Updated: `release notes/UNRELEASED.md`
-
-## 29 Nov 2026 • 20:08 MYT — `c0c63f1`
-
-**Align manga protobuf model with Mihon store schema**  
-By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/c0c63f1f16ac811bd66489fa3a4d7314d749a570)
-
-- ✏️ Updated: `app/src/main/java/app/kirinbok/engine/extensions/manga/MangaRepositoryAdapter.kt`
