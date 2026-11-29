@@ -62,6 +62,30 @@ android {
             "APP_CHANNEL",
             34.toChar().toString() + appVersionChannel + 34.toChar().toString(),
         )
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+        }
+    }
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            isUniversalApk = true
+        }
+    }
+
+    androidComponents {
+        onVariants { variant ->
+            variant.outputs.forEach { output ->
+                val abi = output.filters.find {
+                    it.filterType ==
+                        com.android.build.api.variant.FilterConfiguration.FilterType.ABI
+                }?.identifier ?: "universal"
+                output.outputFileName.set("KirinBok-${appVersionName}-${abi}.apk")
+            }
+        }
     }
 
     buildTypes {
