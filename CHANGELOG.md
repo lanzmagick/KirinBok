@@ -4,6 +4,13 @@
 
 _Generated: 29 Nov 2026 • 20:10 MYT_
 
+## 29 Nov 2026 • 20:10 MYT — `7451854`
+
+**Define decompressed catalogue size limit**  
+By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/7451854826f031478a21c95bd2a0c539d4e55e14)
+
+- ✏️ Updated: `app/src/main/java/app/kirinbok/engine/extensions/manga/MangaRepositoryAdapter.kt`
+
 ## 29 Nov 2026 • 20:10 MYT — `3fd3ca1`
 
 **Reject insecure repository redirects**  
@@ -120,10 +127,3 @@ By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commi
 By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/d830b11ccddbf3564a4318b1a38d9a14b0bccb1c)
 
 - ✏️ Updated: `docs/BUILD.md`
-
-## 29 Nov 2026 • 19:44 MYT — `755664b`
-
-**Verify and publish all five ABI APK variants**  
-By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/755664bb131ff9fe6447c5f5c7e68eb571de6320)
-
-- ✏️ Updated: `.github/workflows/android.yml`
