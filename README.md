@@ -20,14 +20,18 @@ The initial catalogue addresses are documented in the app:
 - Manga: Yuzono Komikku/Mihon repository.
 - Manga: Keiyoushi repository.
 
-The current foundation commit only lists these external repositories. Fetching catalogues, validating packages, installing extensions, and loading their source APIs are not implemented yet.
+The current foundation only lists these external repositories. Fetching catalogues, validating packages, installing extensions, and loading their source APIs are not implemented yet.
 
 ## Project status
 
-**Foundation scaffold**
+**Foundation scaffold — roadmap phase**
 
 Currently included: Android project structure, Material 3 navigation shell, separate Anime/Manga/Library screens, the extension repository list, and architecture/roadmap notes.
 
-Not yet included: live source browsing, extension package installation/loading, online playback, manga page fetching, offline downloads, or a distributable APK.
+Not yet included: live source browsing, extension package installation/loading, online playback, manga page fetching, offline downloads, or a release APK.
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/EXTENSIONS.md](docs/EXTENSIONS.md) for the implementation plan.
+## Build and release policy
+
+APK builds are paused while the roadmap and core features are being implemented. When the app is release-ready, the signed APK will be published as an asset attached to a GitHub Release. GitHub Actions Artifacts will not be used as the APK download location.
+
+See [docs/ROADMAP.txt](docs/ROADMAP.txt), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/EXTENSIONS.md](docs/EXTENSIONS.md) for the project plan and technical direction.
