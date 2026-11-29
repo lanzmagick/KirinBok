@@ -52,14 +52,14 @@ The workflow reads the version from `builtsrc/version.kt`; it does not silently 
 
 ## Signing secrets
 
-Add these repository Actions secrets before the first release build:
+Add only these two repository Actions secrets before the first release build:
 
-- `KIRINBOK_KEYSTORE_BASE64`
-- `KIRINBOK_KEYSTORE_PASSWORD`
-- `KIRINBOK_KEY_ALIAS`
-- `KIRINBOK_KEY_PASSWORD`
+- `KIRINBOK_KEYSTORE_BASE64` — the keystore file encoded as Base64.
+- `KIRINBOK_KEYSTORE_PASSWORD` — the keystore password.
 
-The workflow reconstructs the keystore only inside the runner, verifies the signature, and removes the temporary signing files at the end. Never commit the keystore or passwords.
+For the initial setup, the workflow uses the fixed alias `kirinbok` and reuses the same password for the key password. These are defaults prepared for later; adjust the alias/password convention if the keystore you provide uses different values.
+
+The workflow reconstructs the keystore only inside the runner, verifies the signature, and removes the temporary signing files at the end. Never commit the keystore or password.
 
 ## APK destination
 
