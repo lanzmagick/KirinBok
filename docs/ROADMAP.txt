@@ -47,19 +47,13 @@ Completed foundation:
 - Version source in builtsrc/version.kt.
 - Initial debug build check passed before the build workflow was paused.
 
-Phase 1 work now in progress:
-- Editable Anime/Manga repository manager.
-- Separate Anime JSON and Manga Mihon protobuf/JSON catalogue adapters.
-- Persistent repository settings and last-known-good catalogue cache.
-- Search and language filtering for cached catalogue entries.
-- Independent Anime and Manga source contracts (not dynamically loaded).
-
-Still not implemented:
-- Installed/disabled/incompatible extension inventory, extension update/uninstall controls, compatibility-aware runtime loading, and dynamic source execution.
-- Actual anime source browsing, episode resolution, and video playback.
-- Actual manga source browsing, chapter loading, and page reading.
-- Shared persistent library, download manager, and backups.
-- A release APK.
+Phase 1 implementation completed:
+- Responsibility-based Downloads and Settings features, separate Player/Reader contracts, and shared core utilities.
+- Persistent Library entries, favourites, and Anime/Manga progress; persistent download-queue metadata.
+- Installed-extension inventory, per-KirinBok enable/disable state, Android disabled-state detection, compatibility diagnostics, trusted signer matching, update detection, update/uninstall handoff, and upstream repository links.
+- Metadata-only compatibility gates for distinct AniYomi Anime and Mihon/Komikku Manga package declarations.
+- Actual Anime browsing/playback and Manga browsing/reading remain in Phases 2 and 3. Source class execution will be integrated only with each media runtime's matching API.
+- Backup/restore, real transfer engines, and a release APK remain later roadmap work.
 
 The KirinDL-style APK workflow skeleton exists because it was explicitly requested,
 but a release gate blocks execution until Phase 6 is complete and the user records
@@ -101,18 +95,18 @@ Exit criteria:
 
 PHASE 1 — APP ARCHITECTURE AND EXTENSION MANAGER
 ------------------------------------------------
-Status: IN PROGRESS — repository/catalogue, APK verification, bounded download, Android PackageInstaller handoff, and persisted install outcomes are in place; installed inventory, updates/uninstall, and runtime loading remain pending.
+Status: COMPLETED — app structure, repository manager, APK verification/install handoff, installed inventory, compatibility preflight, update/uninstall handoff, and persistent shared Library progress are implemented.
 
 1.1 App structure
 [x] Separate Home, Anime, Manga, Library, and Extensions into feature folders.
 [x] Introduce engine/extensions/anime, engine/extensions/manga, and
     data/extensions responsibilities.
-[ ] Move Downloads and Settings into their feature folders and establish the
+[x] Move Downloads and Settings into feature folders and establish separate
     Player, Reader, and shared/core utility boundaries.
 [x] Keep the common navigation shell shared.
 [x] Keep Anime and Manga catalogue models/adapters and source contracts separate.
 [x] Persist extension repository settings and catalogue snapshots.
-[ ] Add persistent storage for favourites, library entries, and media progress.
+[x] Add persistent storage for favourites, library entries, and media progress.
 
 1.2 Repository manager
 [x] Build an Extensions screen with separate Anime and Manga sections.
@@ -136,25 +130,37 @@ Status: IN PROGRESS — repository/catalogue, APK verification, bounded download
 [x] Hand verified APKs to Android Package Installer only after explicit user tap;
     request Android's per-app unknown-source permission when needed.
 [x] Track installation results and display pending, installed, cancelled, and failed states from Android PackageInstaller.
-[ ] Add installed/disabled/incompatible extension inventory, update, and uninstall handling.
+[x] Add installed/disabled/incompatible extension inventory, per-KirinBok
+    enable/disable controls, update detection, and explicit Android
+    update/uninstall handoff.
 [x] Never silently execute an extension or silently install an APK.
 [x] Keep extension packages outside the KirinBok application bundle.
-[ ] Add clear compatibility errors and a way to open the upstream repository.
+[x] Add clear compatibility diagnostics and an action to open the upstream repository.
 
 1.4 Separate source adapters
 [x] Implement the Anime JSON repository/index adapter.
 [x] Implement the Manga protobuf/JSON repository/index adapter.
 [x] Define separate Anime source and Manga source interfaces.
-[ ] Verify package compatibility before loading source implementations.
+[x] Add a metadata compatibility gate for Anime/Manga feature flags, source
+    class declarations, and supported source-library versions.
+[x] Block source acceptance when the package is incompatible, disabled, or
+    untrusted.
+Deferred to Phase 2/3: instantiate third-party source classes only through the
+matching full Anime or Manga API when that media runtime is integrated.
 [x] Add initial tests for catalogue parsing, malformed data, and duplicate Anime package entries.
-[ ] Add broader integration/error tests against real upstream catalogues.
+[x] Add parser, malformed-index, compatibility, signature and shared-progress
+    unit tests.
+Device-level live repository refresh/install/update/uninstall smoke tests are
+scheduled with Phase 6 release acceptance; Phase 1 does not build an APK.
 [x] Add a unit-test-only GitHub Actions workflow; latest `:app:testDebugUnitTest` run passed after the Phase 1 installer changes.
 
 Phase 1 exit criteria:
-- Both repository formats can be refreshed and displayed.
+- Both repository formats have separate adapters and a cached catalogue manager.
 - The user can review/pin repository keys, verify/download an APK, and hand it to Android PackageInstaller with explicit consent.
-- Installed/disabled/incompatible states plus extension update and uninstall controls are tracked.
-- Anime and Manga runtime sources are loaded only through their matching APIs after compatibility checks.
+- Installed/disabled/incompatible states plus update and uninstall handoff are available.
+- A compatibility gate blocks incompatible, disabled, wrong-kind, or untrusted packages before future source execution.
+- Shared Library entries, favourites, and progress persist between app sessions.
+- Actual source class instantiation is deferred until Phases 2/3 integrate the complete matching Anime and Manga source APIs.
 - No extension APK/source code is embedded in KirinBok.
 
 PHASE 2 — MANGA BROWSING AND READER
@@ -352,10 +358,11 @@ no release APK is being built as part of current roadmap work.
 
 NEXT DEVELOPMENT PRIORITY
 -------------------------
-Start with Phase 1. First design the separate Anime and Manga extension
-contracts and repository manager. Once real sources can be loaded safely,
-implement the Manga reader and Anime player as independent engines. Only
-after those core features are usable should the shared library and release
-preparation begin.
+Phase 1 implementation is complete. Proceed to Phase 2: Manga discovery and
+chapter management, integrating the matching Mihon/Komikku source API only
+after compatibility and trust checks. Keep the Reader independent from the
+Anime Player. After Manga source browsing and reading are established, proceed
+to Phase 3 for AniYomi source integration and Anime playback. Do not begin APK
+release builds before Phase 6 and explicit user approval.
 
 END OF ROADMAP

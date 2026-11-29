@@ -123,6 +123,53 @@ fun ExtensionsScreen() {
             }
         }
         item {
+            InstalledExtensionsPanel(
+                repositories = repositories,
+                catalogues = catalogues.toMap(),
+                refreshKey = installStatuses.values.maxOfOrNull { it.updatedAt } ?: 0L,
+                onUpdate = { _, candidate ->
+                    val repository = candidate.repository
+                    val entry = candidate.entry
+                    val key = extensionInstallKey(repository.id, entry)
+                    scope.launch {
+                        workingExtensionKey = key
+                        extensionActionMessage = null
+                        try {
+                            val downloaded = manager.downloadAndVerify(repository.id, entry)
+                            verifiedApks[key] = downloaded
+                            val verified = manager.verifyDownloadedPackage(
+                                repository.id,
+                                entry,
+                                downloaded.apkFile,
+                            )
+                            if (!ExtensionPackageInstaller.canRequestInstallPermission(context)) {
+                                context.startActivity(
+                                    ExtensionPackageInstaller.installPermissionIntent(context),
+                                )
+                                extensionActionMessage =
+                                    "Allow KirinBok to install unknown apps, then return and tap Update again."
+                            } else {
+                                val sessionId = ExtensionPackageInstaller.install(
+                                    context,
+                                    repository.id,
+                                    verified,
+                                )
+                                extensionActionMessage =
+                                    entry.name + " update session " + sessionId +
+                                        " started. Confirm the update in Android Package Installer."
+                            }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (error: Exception) {
+                            extensionActionMessage = error.message ?: "Unable to update this extension."
+                        } finally {
+                            workingExtensionKey = null
+                        }
+                    }
+                },
+            )
+        }
+        item {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,

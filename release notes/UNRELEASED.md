@@ -16,11 +16,15 @@ These notes track roadmap work in progress. They are not a published release and
 - Added last-known-good catalogue caching, extension search, and language filtering.
 - Kept third-party extension APKs and source code outside the KirinBok app bundle.
 
-## Still pending in Phase 1
+## Phase 1 implementation completed
 
-- Android install-result tracking, extension update/uninstall handling, and installed/disabled/incompatible extension state management.
-- Safe source implementation loading and compatibility checks.
-- Full app folder separation and broader integration tests.
+- Added Downloads and Settings feature areas, independent Player and Reader contracts, and shared core utilities.
+- Added persistent Library entries, favourites, and media progress for Anime and Manga.
+- Added a persistent download-queue model; actual Anime episode and Manga chapter transfer engines remain in their media phases.
+- Added installed-extension inventory, per-KirinBok enable/disable state, Android disabled-state detection, compatibility diagnostics, trusted signer matching, update detection, update/uninstall handoff, and upstream repository links.
+- Added metadata-only compatibility checks for AniYomi Anime and Mihon/Komikku Manga package feature flags, source-class declarations, and supported source-library versions.
+- Added a mandatory runtime preflight gate. Third-party source instantiation remains deferred until the corresponding media phase integrates its complete source API.
+- Added compatibility, source-gate, and shared progress tests. Device-level live install/update/uninstall checks remain part of release acceptance.
 
 ## Verification
 

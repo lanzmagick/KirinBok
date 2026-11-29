@@ -14,9 +14,7 @@ KirinBok is a single Android application with two independent content domains.
 - engine/extensions: catalogue adapters, package verification, extension class loading, and source bridges.
 - data: persistence, repositories, backups, and shared metadata.
 
-The first scaffold currently places the UI shell in the app module. These boundaries are the target as the project grows; they are not all implemented modules yet.
-
-The main navigation shell remains in `app/ui`. Home, Anime, Manga, Library, and Extensions screens now live in their own `feature/*` packages. Phase 1 also introduced `engine/extensions/anime`, `engine/extensions/manga`, and `data/extensions`. The repository manager is backed by app-private settings and per-repository catalogue cache files. Downloads, Settings, Player, and Reader areas remain staged for later roadmap work.
+KirinBok is one Android Gradle app, separated into responsibility-based Kotlin packages rather than separate Gradle modules. The shared navigation shell remains in `app/ui`. Home, Anime, Manga, Library, Extensions, Downloads, and Settings screens live in `feature/*`; Player and Reader contracts are isolated in `engine/player` and `engine/reader`; reusable helpers live in `core/util`; persistent data stores live in `data/*`. Anime and Manga extension adapters and source contracts remain independent.
 
 ## Extension catalogue flow
 
@@ -24,7 +22,11 @@ The main navigation shell remains in `app/ui`. Home, Anime, Manga, Library, and 
 - `MangaRepositoryAdapter` independently decodes the Mihon-style protobuf index and its JSON variant.
 - `ExtensionRepositoryManager` persists repository settings, enabled state, refresh time, errors, and the count of cached catalogue entries.
 - Successful catalogue snapshots are saved to app-private files. A failed refresh records the error without replacing the last good cache.
-- `AnimeSourceContract` and `MangaSourceContract` are independent runtime contracts only; the APK installer, signature trust and source class loader are not implemented yet.
+- `AnimeSourceContract` and `MangaSourceContract` are separate media-specific contracts.
+- `ExtensionCompatibilityPolicy` checks package feature flags, source-class metadata, and supported source-library versions before a runtime can accept an extension.
+- `InstalledExtensionInventory` detects separately installed packages, disabled state, trusted signer matches, and newer versions in the matching repository catalogue.
+- Updates are downloaded and re-verified through the existing trusted-repository path before Android PackageInstaller receives them. Uninstall remains an explicit Android system confirmation.
+- Phase 1 does not instantiate third-party classes. Actual source loading is reserved for the Anime and Manga runtimes in Phases 2 and 3; installed packages are not automatically executable.
 
 
 ## Shared data, separate engines
@@ -36,6 +38,10 @@ Anime playback and manga page reading are separate engines. The shared library s
 ## UI direction
 
 Use Material 3 and a clean, content-first layout. Borrow interaction patterns rather than copying artwork or branding: source browsing and reading controls from Komikku; anime discovery, episode management, and player controls from Anikku.
+
+## Package visibility and safety
+
+`QUERY_ALL_PACKAGES` is used by the extension inventory to identify separately installed AniYomi/Mihon add-on APKs whose package IDs are not known in advance. It supports KirinBok's extension-manager purpose and does not grant access to another app's private data. Source execution remains blocked unless the future matching media runtime passes package kind, compatibility, enabled-state, and signing-trust checks.
 
 ## Reliability
 
