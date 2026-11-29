@@ -4,6 +4,13 @@
 
 _Generated: 29 Nov 2026 • 20:10 MYT_
 
+## 29 Nov 2026 • 20:10 MYT — `714f158`
+
+**Stream repository indexes within size limit**  
+By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/714f158cf527d34539bfd1ef23560558d9ba1acd)
+
+- ✏️ Updated: `app/src/main/java/app/kirinbok/engine/extensions/http/ExtensionHttpClient.kt`
+
 ## 29 Nov 2026 • 20:10 MYT — `7451854`
 
 **Define decompressed catalogue size limit**  
@@ -120,10 +127,3 @@ By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commi
 By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/9ac0bf28ab81ff7306effd50bf931ee825dfedd2)
 
 - ✏️ Updated: `.github/workflows/android.yml`
-
-## 29 Nov 2026 • 19:44 MYT — `d830b11`
-
-**Document KirinDL-style ABI APK variants**  
-By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/d830b11ccddbf3564a4318b1a38d9a14b0bccb1c)
-
-- ✏️ Updated: `docs/BUILD.md`
