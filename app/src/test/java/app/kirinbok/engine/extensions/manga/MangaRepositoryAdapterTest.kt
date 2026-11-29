@@ -3,11 +3,29 @@ package app.kirinbok.engine.extensions.manga
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.encodeToByteArray
 import kotlinx.serialization.protobuf.ProtoBuf
+import java.io.ByteArrayOutputStream
+import java.util.zip.GZIPOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 @OptIn(ExperimentalSerializationApi::class)
 class MangaRepositoryAdapterTest {
+    @Test
+    fun decodesGzipCompressedMihonProtobufIndex() {
+        val encoded = ProtoBuf.encodeToByteArray(
+            MangaRepositoryIndex.serializer(),
+            MangaRepositoryIndex(name = "Compressed Store"),
+        )
+        val compressed = ByteArrayOutputStream().use { output ->
+            GZIPOutputStream(output).use { gzip -> gzip.write(encoded) }
+            output.toByteArray()
+        }
+
+        val decoded = MangaRepositoryAdapter().decodeIndex(compressed)
+
+        assertEquals("Compressed Store", decoded.name)
+    }
+
     @Test
     fun decodesMihonProtobufExtensionList() {
         val record = MangaExtensionRecord(
