@@ -3,6 +3,8 @@ package app.kirinbok.engine.extensions.manga
 import app.kirinbok.engine.extensions.MangaExtension
 import app.kirinbok.engine.extensions.MangaSourceInfo
 import app.kirinbok.engine.extensions.http.ExtensionHttpClient
+import java.io.ByteArrayInputStream
+import java.util.zip.GZIPInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -59,20 +61,30 @@ class MangaRepositoryAdapter {
 
     @OptIn(ExperimentalSerializationApi::class)
     internal fun decodeIndex(bytes: ByteArray): MangaRepositoryIndex {
-        return if (bytes.firstOrNull()?.toInt()?.toChar() == '{') {
-            json.decodeFromString(bytes.toString(Charsets.UTF_8))
+        val payload = decompressIfGzipped(bytes)
+        return if (payload.firstOrNull()?.toInt()?.toChar() == '{') {
+            json.decodeFromString(payload.toString(Charsets.UTF_8))
         } else {
-            ProtoBuf.decodeFromByteArray(MangaRepositoryIndex.serializer(), bytes)
+            ProtoBuf.decodeFromByteArray(MangaRepositoryIndex.serializer(), payload)
         }
     }
 
     @OptIn(ExperimentalSerializationApi::class)
     internal fun decodeExtensionList(bytes: ByteArray): MangaExtensionList {
-        return if (bytes.firstOrNull()?.toInt()?.toChar() == '{') {
-            json.decodeFromString(bytes.toString(Charsets.UTF_8))
+        val payload = decompressIfGzipped(bytes)
+        return if (payload.firstOrNull()?.toInt()?.toChar() == '{') {
+            json.decodeFromString(payload.toString(Charsets.UTF_8))
         } else {
-            ProtoBuf.decodeFromByteArray(MangaExtensionList.serializer(), bytes)
+            ProtoBuf.decodeFromByteArray(MangaExtensionList.serializer(), payload)
         }
+    }
+
+    private fun decompressIfGzipped(bytes: ByteArray): ByteArray {
+        val isGzip = bytes.size >= 2 &&
+            bytes[0] == 0x1f.toByte() &&
+            bytes[1] == 0x8b.toByte()
+        if (!isGzip) return bytes
+        return GZIPInputStream(ByteArrayInputStream(bytes)).use { it.readBytes() }
     }
 }
 
