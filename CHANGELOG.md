@@ -4,6 +4,13 @@
 
 _Generated: 29 Nov 2026 • 19:43 MYT_
 
+## 29 Nov 2026 • 19:43 MYT — `127d24b`
+
+**Add KirinDL-style ABI APK variants**  
+By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/127d24b1c963d9ce023d7f3a2a7e7cefe42c9fcd)
+
+- ✏️ Updated: `app/build.gradle.kts`
+
 ## 29 Nov 2026 • 19:43 MYT — `0aaa134`
 
 **Add APK workflow usage and release signing guide**  
