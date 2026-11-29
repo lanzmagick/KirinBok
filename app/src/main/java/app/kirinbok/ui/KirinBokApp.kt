@@ -28,7 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.kirinbok.ui.screens.AnimeScreen
-import app.kirinbok.ui.screens.ExtensionsScreen
+import app.kirinbok.feature.extensions.ExtensionsScreen
 import app.kirinbok.ui.screens.HomeScreen
 import app.kirinbok.ui.screens.LibraryScreen
 import app.kirinbok.ui.screens.MangaScreen
