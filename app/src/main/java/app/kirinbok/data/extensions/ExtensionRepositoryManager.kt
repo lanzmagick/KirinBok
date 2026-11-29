@@ -115,8 +115,10 @@ class ExtensionRepositoryManager(context: Context) {
         require(repository.enabled) { "Enable this repository before refreshing it." }
 
         return try {
+            var signingKeyFingerprint: String? = null
             val entries = when (repository.kind) {
                 ExtensionKind.ANIME -> animeAdapter.fetch(repository.indexUrl).map { extension ->
+                    signingKeyFingerprint = signingKeyFingerprint ?: extension.signingKeyFingerprint
                     ExtensionCatalogEntry(
                         kind = ExtensionKind.ANIME,
                         name = extension.name,
@@ -131,6 +133,7 @@ class ExtensionRepositoryManager(context: Context) {
                     )
                 }
                 ExtensionKind.MANGA -> mangaAdapter.fetch(repository.indexUrl).map { extension ->
+                    signingKeyFingerprint = signingKeyFingerprint ?: extension.signingKeyFingerprint
                     ExtensionCatalogEntry(
                         kind = ExtensionKind.MANGA,
                         name = extension.name,
@@ -155,6 +158,7 @@ class ExtensionRepositoryManager(context: Context) {
                 lastRefreshedAt = System.currentTimeMillis(),
                 lastError = null,
                 cachedCount = entries.size,
+                signingKeyFingerprint = signingKeyFingerprint,
             )
             save(repositories().map { if (it.id == repositoryId) updated else it })
             updated

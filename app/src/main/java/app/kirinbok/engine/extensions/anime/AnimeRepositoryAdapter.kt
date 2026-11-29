@@ -15,7 +15,32 @@ class AnimeRepositoryAdapter {
 
     suspend fun fetch(indexUrl: String): List<AnimeExtension> {
         val bytes = ExtensionHttpClient.getBytes(indexUrl)
-        return withContext(Dispatchers.Default) { parse(bytes, indexUrl) }
+        val signingFingerprint = fetchSigningKeyFingerprint(indexUrl)
+        return withContext(Dispatchers.Default) {
+            parse(bytes, indexUrl).map { it.copy(signingKeyFingerprint = signingFingerprint) }
+        }
+    }
+
+    private suspend fun fetchSigningKeyFingerprint(indexUrl: String): String? {
+        val repoMetadata = runCatching {
+            val metadataUrl = ExtensionHttpClient.resolveUrl(indexUrl, "repo.json")
+            json.parseToJsonElement(ExtensionHttpClient.getBytes(metadataUrl).toString(Charsets.UTF_8))
+        }.getOrNull() as? JsonObject
+
+        val meta = repoMetadata?.get("meta") as? JsonObject
+        val legacyFingerprint = meta?.string("signingKeyFingerprint")?.normalizedFingerprint()
+        if (legacyFingerprint != null) return legacyFingerprint
+
+        val modernIndex = runCatching {
+            val modernIndexUrl = ExtensionHttpClient.resolveUrl(indexUrl, "index.json")
+            json.parseToJsonElement(ExtensionHttpClient.getBytes(modernIndexUrl).toString(Charsets.UTF_8))
+        }.getOrNull() as? JsonObject
+        return modernIndex?.string("signingKey")?.normalizedFingerprint()
+    }
+
+    private fun String.normalizedFingerprint(): String? {
+        val normalized = filterNot { it == ':' || it.isWhitespace() }.lowercase()
+        return normalized.takeIf { it.length == 64 && it.all { char -> char in '0'..'9' || char in 'a'..'f' } }
     }
 
     internal fun parse(bytes: ByteArray, indexUrl: String): List<AnimeExtension> {

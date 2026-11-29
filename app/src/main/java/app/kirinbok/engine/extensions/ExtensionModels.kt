@@ -16,6 +16,7 @@ data class ExtensionRepositorySetting(
     val lastRefreshedAt: Long? = null,
     val lastError: String? = null,
     val cachedCount: Int = 0,
+    val signingKeyFingerprint: String? = null,
 )
 
 /** Shared display/cache model. Anime and Manga domain adapters remain separate. */
@@ -43,6 +44,7 @@ data class AnimeExtension(
     val iconUrl: String,
     val isNsfw: Boolean,
     val sourceCount: Int,
+    val signingKeyFingerprint: String? = null,
 )
 
 data class MangaExtension(
@@ -56,6 +58,7 @@ data class MangaExtension(
     val iconUrl: String,
     val contentWarning: String,
     val sources: List<MangaSourceInfo>,
+    val signingKeyFingerprint: String? = null,
 )
 
 data class MangaSourceInfo(

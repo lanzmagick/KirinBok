@@ -269,6 +269,16 @@ private fun RepositoryCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
+                repository.signingKeyFingerprint?.let { "Signing key: " + it }
+                    ?: "Signing key fingerprint unavailable — installation will remain disabled.",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (repository.signingKeyFingerprint.isNullOrBlank()) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+            Text(
                 repository.cachedCount.toString() + " extensions cached",
                 style = MaterialTheme.typography.labelMedium,
             )

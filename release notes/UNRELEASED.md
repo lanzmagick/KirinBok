@@ -8,6 +8,7 @@ These notes track roadmap work in progress. They are not a published release and
 - Added distinct Anime and Manga source contracts.
 - Added repository add/edit/enable/disable/remove/refresh controls.
 - Added HTTPS URL validation, duplicate checks, bounded index downloads, and refresh error handling.
+- Retrieved Anime and Manga repository signing-key fingerprints and surfaced missing fingerprints as an installation blocker.
 - Added last-known-good catalogue caching, extension search, and language filtering.
 - Kept third-party extension APKs and source code outside the KirinBok app bundle.
 

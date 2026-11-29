@@ -124,7 +124,10 @@ Status: IN PROGRESS — repository/catalogue foundation landed; package installa
 [x] Show extension name, version, language, package ID, and repository context.
 
 1.3 Extension package handling
-[ ] Inspect the package metadata and signing identity before installation.
+[x] Read and retain the repository's published signing-key fingerprint for Anime
+    (repo.json/index.json) and Manga (Mihon index.pb) repositories.
+[ ] Inspect downloaded APK package metadata and verify its signer against the
+    retained repository fingerprint before installation.
 [ ] Ask the user before installing or updating an extension.
 [ ] Use Android's supported package installation/consent flow.
 [ ] Add extension update, uninstall, disabled, incompatible, and failed states.

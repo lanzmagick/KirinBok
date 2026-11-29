@@ -34,7 +34,8 @@ Implemented catalogue components:
 - `MangaRepositoryAdapter`: decodes the Mihon Manga protobuf index and JSON representation.
 - `ExtensionRepositoryManager`: adds, edits, enables, disables, removes, and refreshes repositories.
 - Catalogue entries are cached in app-private storage. A failed refresh leaves the previous successful catalogue intact.
-- The Extensions screen provides Anime/Manga sections, search, language filtering, refresh status, and cached entry details.
+- The Extensions screen provides Anime/Manga sections, search, language filtering, refresh status, cached entry details, and the published repository signing-key fingerprint.
+- Anime signing metadata is read from repo.json (with index.json fallback); Manga signing metadata comes from the Mihon store index. A missing fingerprint is an installation blocker, not an implicit trust decision.
 
 ## Transport and input validation
 

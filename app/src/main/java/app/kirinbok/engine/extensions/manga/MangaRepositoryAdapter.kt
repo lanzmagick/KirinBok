@@ -57,6 +57,12 @@ class MangaRepositoryAdapter {
                 sources = extension.sources.map { source ->
                     MangaSourceInfo(source.id, source.name, source.language, source.homeUrl)
                 },
+                signingKeyFingerprint = index.signingKey
+                    .filterNot { it == ':' || it.isWhitespace() }
+                    .lowercase()
+                    .takeIf { value ->
+                        value.length == 64 && value.all { char -> char in '0'..'9' || char in 'a'..'f' }
+                    },
             )
         }.groupBy { it.packageName }
             .values.map { group -> group.maxBy { it.versionCode } }
