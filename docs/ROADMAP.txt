@@ -229,8 +229,9 @@ API family (libVersion 1.6). The host-side Manga contract and registry in
 KirinBok are only the app-facing adapter boundary; they are not a class loader
 and they do not execute third-party APKs. Implement the real, compatible host
 runtime and network bindings before checking the live-source exit criteria.
-Do not copy Mihon's AGPL application implementation into KirinBok as a shortcut;
-review the licences of any source API/runtime dependency before integrating it.
+Do not copy or port Mihon/Keiyoushi runtime components as a shortcut. Review the
+upstream licence, dependency graph, and binary/API compatibility before
+integrating a host runtime; preserve all required copyright and licence notices.
 
 PHASE 3 — ANIME BROWSING AND VIDEO PLAYER
 -----------------------------------------

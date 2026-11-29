@@ -49,5 +49,7 @@ The Manga screen is wired to the new gated registry, but the registry is empty u
 
 ## Verification
 
-- Phase 2 CI test results will be recorded after the new unit-test run.
-- No APK build, APK artifact, or GitHub Release is being produced for this roadmap phase.
+- GitHub Actions **KirinBok Unit Tests** passed on Phase 2 fix commit `04da0055` using `:app:testDebugUnitTest`; the Manga source-registry, reader-logic, and offline-path tests are included.
+- GitHub Actions **KirinBok File Tracker** completed successfully for the Phase 2 implementation commits.
+- The first Phase 2 test attempt found a Material 3 experimental API opt-in error in `MangaReaderScreen`; the opt-in was added and the repeat run passed.
+- No APK build, APK artifact, or GitHub Release was created.
