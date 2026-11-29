@@ -165,11 +165,11 @@ Phase 1 exit criteria:
 
 PHASE 2 — MANGA BROWSING AND READER
 -----------------------------------
-Status: IN PROGRESS — Manga discovery/detail/chapter UI, the source registry
-contract, reader modes, reading progress, and private offline chapter storage
-are implemented. A compatible KeiSource/Mihon host runtime and its live source
-registration are still pending; the UI must not claim that installed extension
-APKs are already executing.
+Status: IN PROGRESS — Manga discovery/detail/chapter UI, reader modes and preferences,
+cross-chapter navigation, page preloading, source-header-aware image loading,
+persistent progress, and controllable offline downloads are implemented. A compatible
+KeiSource/Mihon host runtime and live source registration remain the blocking exit
+criteria; installed extension APKs are not yet executed by KirinBok.
 
 2.1 Manga discovery
 [ ] Connect installed and trusted Manga extension APKs through the matching
@@ -190,7 +190,7 @@ APKs are already executing.
 [x] Persist read/unread chapter state.
 [x] Add chapter download queue handoff and progress status.
 [x] Show source failures and retryable chapter/page errors in the Manga flow.
-[ ] Add pause/resume/cancel controls and automatic retry for interrupted jobs.
+[x] Add pause/resume/cancel controls and automatic retry for interrupted jobs.
 
 2.3 Manga reader
 [x] Implement a reader independent from the Anime video player.
@@ -201,10 +201,12 @@ APKs are already executing.
 [x] Add page progress and restore the last saved page on reopening a chapter.
 [x] Add zoom controls and fit-width, fit-height, and fit-screen modes.
 [x] Add failed-image retry and explicit previous/next-page navigation.
-[ ] Add cross-chapter next/previous navigation and automatic page preloading.
-[ ] Add brightness/orientation/full-screen options and tablet-specific gestures.
-[ ] Validate authenticated page headers and source-specific image loading through
-    the future runtime network adapter.
+[x] Add cross-chapter next/previous navigation and automatic page preloading.
+[x] Add brightness/orientation/full-screen options and tablet-specific gestures.
+[x] Pass per-page source headers through the Manga reader image loader and its
+    preloader, with cache keys separated by header set.
+[ ] Validate live authenticated page requests against installed sources through
+    the future KeiSource host runtime and network adapter.
 
 2.4 Offline reading
 [x] Download chapter pages into app-private Manga/chapter folders.
@@ -212,7 +214,7 @@ APKs are already executing.
     and a completed-chapter manifest.
 [x] Open completed offline chapters without fetching their pages from a source.
 [x] Show offline Manga storage usage in Downloads.
-[ ] Add pause/resume/cancel, retry controls, and individual downloaded-chapter
+[x] Add pause/resume/cancel and retry controls plus individual downloaded-chapter
     cleanup UI.
 
 Phase 2 exit criteria:

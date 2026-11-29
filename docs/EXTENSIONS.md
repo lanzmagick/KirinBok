@@ -66,3 +66,12 @@ Implemented catalogue components:
 ## Current status
 
 Phase 1 repository/package management and install handoff are complete. Phase 2 adds the Manga browsing/detail/chapter UI, gated source registry, persistent reading progress, reading modes, and private offline chapter storage. The matching KeiSource/Mihon host runtime remains the blocker for live installed Manga sources; installing an APK does not by itself make it executable by KirinBok.
+
+
+## Phase 2 reader and download integration
+
+The Manga reader applies source-provided page headers to Coil image requests and preloads the next three pages using the same request builder. Header sets are included in image cache keys to avoid reusing a cached image across different authenticated request contexts. These headers come from the future source adapter; this UI wiring does not itself execute a KeiSource class.
+
+Offline Manga transfers are coordinated independently from the Compose screen lifecycle. Pause preserves atomically written pages for resume; cancel deletes partial chapter data; retry is limited to two additional attempts for network I/O and retryable HTTP failures. The Downloads screen exposes transfer controls and per-chapter cleanup.
+
+The remaining Phase 2 blocker is still the actual KeiSource/Mihon libVersion 1.6 host runtime. Upstream extension classes depend on host API and network implementation classes, not just the app-facing Manga contract. Do not load an extension APK into a generic class loader until its complete host classpath, network bindings, dependency compatibility, security boundary, and licence/attribution review are in place and tested.

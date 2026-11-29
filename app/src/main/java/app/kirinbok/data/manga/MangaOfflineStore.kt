@@ -6,6 +6,7 @@ import app.kirinbok.engine.extensions.manga.MangaChapter
 import app.kirinbok.engine.extensions.manga.MangaPage
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -94,8 +95,12 @@ object MangaOfflineStore {
                     }.build())
                     .build()
                 client.newCall(request).execute().use { response ->
-                    check(response.isSuccessful) {
-                        "Page " + (position + 1) + " returned HTTP " + response.code + "."
+                    if (!response.isSuccessful) {
+                        val message = "Page " + (position + 1) + " returned HTTP " + response.code + "."
+                        if (response.code == 408 || response.code == 429 || response.code in 500..599) {
+                            throw IOException(message)
+                        }
+                        throw IllegalStateException(message)
                     }
                     check(response.request.url.scheme == "https") { "Page redirect downgraded from HTTPS." }
                     val body = response.body

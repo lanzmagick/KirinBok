@@ -53,3 +53,14 @@ The Manga screen is wired to the new gated registry, but the registry is empty u
 - GitHub Actions **KirinBok File Tracker** completed successfully for the Phase 2 implementation commits.
 - The first Phase 2 test attempt found a Material 3 experimental API opt-in error in `MangaReaderScreen`; the opt-in was added and the repeat run passed.
 - No APK build, APK artifact, or GitHub Release was created.
+
+
+## Phase 2 — Manga reader and offline transfer follow-up
+
+- Added a lifecycle-independent Manga download manager with persistent source/chapter metadata, pause/resume/cancel, restart recovery, and two bounded retries for network I/O failures and retryable HTTP responses.
+- Kept completed page files when pausing so a resumed download skips pages already written successfully; cancellation removes partial chapter data.
+- Added Downloads screen controls to resume, retry, pause, cancel, remove queue entries, and delete an individual completed offline chapter.
+- Added previous/next chapter navigation in the reader, and preloaded the next three pages through Coil's shared image loader.
+- Applied per-page source HTTP headers to visible and preloaded Manga images, while separating image cache keys by header set.
+- Added reader brightness presets, orientation selection, immersive full-screen mode, keep-screen-awake, double-tap zoom, and pinch-to-zoom.
+- Unit/device verification for these new paths is pending. They have not yet been exercised against a live extension or real device.

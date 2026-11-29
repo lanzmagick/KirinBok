@@ -13,6 +13,13 @@ data class DownloadTask(
     val id: String, val kind: ExtensionKind, val title: String, val destination: String,
     val state: DownloadTaskState = DownloadTaskState.QUEUED, val progressFraction: Float = 0f,
     val errorMessage: String? = null, val createdAt: Long = System.currentTimeMillis(),
+    val sourceId: Long? = null,
+    val mangaId: String? = null,
+    val chapterId: String? = null,
+    val chapterTitle: String? = null,
+    val chapterNumber: Float? = null,
+    val chapterUploadDate: Long? = null,
+    val chapterScanlator: String? = null,
 )
 object DownloadQueueStore {
     private const val PREFS = "kirinbok_download_queue"

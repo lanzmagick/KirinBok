@@ -42,9 +42,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import app.kirinbok.data.downloads.DownloadQueueStore
-import app.kirinbok.data.downloads.DownloadTask
-import app.kirinbok.data.downloads.DownloadTaskState
+import app.kirinbok.engine.extensions.manga.MangaDownloadManager
 import app.kirinbok.data.library.LibraryEntry
 import app.kirinbok.data.library.LibraryStore
 import app.kirinbok.data.manga.MangaOfflineStore
@@ -120,11 +118,35 @@ fun MangaScreen(onOpenExtensions: () -> Unit) {
     val selected = selectedManga
     val chapter = selectedChapter
     if (selected != null && chapter != null) {
+        val readerOrder = if (reverseChapterOrder) {
+            chapters.sortedByDescending { it.number ?: Float.MIN_VALUE }
+        } else {
+            chapters.sortedBy { it.number ?: Float.MAX_VALUE }
+        }
+        val readerIndex = readerOrder.indexOfFirst { it.id == chapter.id }
         MangaReaderScreen(
             manga = selected.second,
             source = selected.first.source,
             chapter = chapter,
             pages = selectedPages,
+            previousChapter = readerOrder.getOrNull(readerIndex - 1),
+            nextChapter = readerOrder.getOrNull(readerIndex + 1),
+            onNavigateChapter = { target ->
+                scope.launch {
+                    readerLoading = true
+                    error = null
+                    try {
+                        val offlinePages = MangaOfflineStore.getDownloadedPages(context, selected.second.id, target)
+                        selectedPages = offlinePages ?: selected.first.source.getPages(target.id).sortedBy { it.index }
+                        require(selectedPages.isNotEmpty()) { "This chapter does not contain any pages." }
+                        selectedChapter = target
+                    } catch (exception: Exception) {
+                        error = exception.message ?: "Unable to load the selected chapter."
+                    } finally {
+                        readerLoading = false
+                    }
+                }
+            },
             onBack = { selectedChapter = null },
             onPageProgress = { currentPage, pageCount ->
                 MangaReadingStore.saveProgress(context, selected.first.source.id, selected.second.id, chapter.id, currentPage, pageCount)
@@ -187,51 +209,7 @@ fun MangaScreen(onOpenExtensions: () -> Unit) {
                 }
             },
             onDownloadChapter = { item ->
-                scope.launch {
-                    val taskId = "manga:" + selected.first.source.id + ":" + selected.second.id + ":" + item.id
-                    val taskTitle = selected.second.title + " — " + item.name
-                    DownloadQueueStore.upsert(
-                        context,
-                        DownloadTask(taskId, ExtensionKind.MANGA, taskTitle, "Offline Manga", DownloadTaskState.QUEUED),
-                    )
-                    try {
-                        DownloadQueueStore.upsert(
-                            context,
-                            DownloadTask(taskId, ExtensionKind.MANGA, taskTitle, "Offline Manga", DownloadTaskState.DOWNLOADING),
-                        )
-                        val pages = selected.first.source.getPages(item.id).sortedBy { it.index }
-                        MangaOfflineStore.downloadChapter(context, selected.second.id, item, pages) { done, total ->
-                            scope.launch {
-                                DownloadQueueStore.upsert(
-                                    context,
-                                    DownloadTask(
-                                        taskId, ExtensionKind.MANGA, taskTitle, "Offline Manga",
-                                        DownloadTaskState.DOWNLOADING,
-                                        done.toFloat() / total.coerceAtLeast(1),
-                                    ),
-                                )
-                            }
-                        }
-                        DownloadQueueStore.upsert(
-                            context,
-                            DownloadTask(taskId, ExtensionKind.MANGA, taskTitle, "Offline Manga", DownloadTaskState.COMPLETED, 1f),
-                        )
-                    } catch (cancelled: CancellationException) {
-                        DownloadQueueStore.upsert(
-                            context,
-                            DownloadTask(taskId, ExtensionKind.MANGA, taskTitle, "Offline Manga", DownloadTaskState.CANCELLED),
-                        )
-                        throw cancelled
-                    } catch (exception: Exception) {
-                        DownloadQueueStore.upsert(
-                            context,
-                            DownloadTask(
-                                taskId, ExtensionKind.MANGA, taskTitle, "Offline Manga",
-                                DownloadTaskState.FAILED, errorMessage = exception.message,
-                            ),
-                        )
-                    }
-                }
+                MangaDownloadManager.enqueue(context, selected.first, selected.second, item)
             },
             onAddToLibrary = {
                 LibraryStore.load(context)

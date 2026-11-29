@@ -2,13 +2,16 @@ package app.kirinbok.feature.downloads
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,7 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import app.kirinbok.data.downloads.DownloadQueueStore
+import app.kirinbok.data.downloads.DownloadTaskState
 import app.kirinbok.data.manga.MangaOfflineStore
+import app.kirinbok.engine.extensions.manga.MangaDownloadManager
+import kotlinx.coroutines.delay
 
 @Composable
 fun DownloadsScreen() {
@@ -28,8 +34,12 @@ fun DownloadsScreen() {
     var offlineBytes by remember { mutableStateOf(MangaOfflineStore.storageBytes(context)) }
 
     LaunchedEffect(context) {
-        tasks = DownloadQueueStore.tasks(context)
-        offlineBytes = MangaOfflineStore.storageBytes(context)
+        MangaDownloadManager.reconcile(context)
+        while (true) {
+            tasks = DownloadQueueStore.tasks(context)
+            offlineBytes = MangaOfflineStore.storageBytes(context)
+            delay(500)
+        }
     }
 
     LazyColumn(
@@ -66,6 +76,37 @@ fun DownloadsScreen() {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         task.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            when (task.state) {
+                                DownloadTaskState.DOWNLOADING -> TextButton(onClick = {
+                                    MangaDownloadManager.pause(context, task.id)
+                                }) { Text("Pause") }
+                                DownloadTaskState.QUEUED,
+                                DownloadTaskState.PAUSED,
+                                DownloadTaskState.FAILED -> TextButton(onClick = {
+                                    MangaDownloadManager.resume(context, task.id)
+                                }) { Text(if (task.state == DownloadTaskState.FAILED) "Retry" else "Resume") }
+                                DownloadTaskState.COMPLETED -> TextButton(onClick = {
+                                    MangaDownloadManager.remove(context, task.id, deleteOfflineChapter = true)
+                                    offlineBytes = MangaOfflineStore.storageBytes(context)
+                                }) { Text("Delete offline") }
+                                DownloadTaskState.CANCELLED -> TextButton(onClick = {
+                                    MangaDownloadManager.remove(context, task.id)
+                                }) { Text("Remove") }
+                            }
+                            if (task.state == DownloadTaskState.DOWNLOADING ||
+                                task.state == DownloadTaskState.QUEUED ||
+                                task.state == DownloadTaskState.PAUSED ||
+                                task.state == DownloadTaskState.FAILED
+                            ) {
+                                TextButton(onClick = { MangaDownloadManager.cancel(context, task.id) }) {
+                                    Text("Cancel")
+                                }
+                            }
+                        }
                     }
                 }
             }
