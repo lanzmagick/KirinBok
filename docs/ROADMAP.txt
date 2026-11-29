@@ -55,7 +55,7 @@ Phase 1 work now in progress:
 - Independent Anime and Manga source contracts (not dynamically loaded).
 
 Still not implemented:
-- Extension APK download/install, signing-key trust, compatibility checks, updates, and source loading.
+- Automatic extension update/uninstall tracking, compatibility-aware runtime loading, and dynamic source execution.
 - Actual anime source browsing, episode resolution, and video playback.
 - Actual manga source browsing, chapter loading, and page reading.
 - Shared persistent library, download manager, and backups.
@@ -130,9 +130,12 @@ Status: IN PROGRESS — repository/catalogue foundation landed; package installa
     key blocks verification until the user reviews it again.
 [x] Add APK archive verification for package ID, version name/code, and signer
     against both the published and user-pinned repository fingerprints.
-[ ] Download extension APKs into app-private storage with bounded size and cleanup.
-[ ] Ask the user before installing or updating an extension.
-[ ] Use Android's supported package installation/consent flow.
+[x] Download extension APKs into app-private storage with a 128 MiB bound,
+    HTTPS-only redirects, temporary-file cleanup, and no bundled packages.
+[x] Hand verified APKs to Android Package Installer only after explicit user tap;
+    request Android's per-app unknown-source permission when needed.
+[ ] Track installation results and installed/disabled/incompatible extension states.
+[ ] Add extension update and uninstall handling.
 [ ] Add extension update, uninstall, disabled, incompatible, and failed states.
 [ ] Never silently execute an extension or silently install an APK.
 [ ] Keep extension packages outside the KirinBok application bundle.

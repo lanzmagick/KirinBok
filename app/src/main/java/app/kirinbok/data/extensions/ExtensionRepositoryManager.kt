@@ -4,6 +4,9 @@ import android.content.Context
 import app.kirinbok.engine.extensions.ExtensionCatalogEntry
 import app.kirinbok.engine.extensions.ExtensionKind
 import app.kirinbok.engine.extensions.ExtensionRepositorySetting
+import app.kirinbok.engine.extensions.ExtensionApkDownloader
+import app.kirinbok.engine.extensions.ExtensionPackageVerifier
+import app.kirinbok.engine.extensions.VerifiedExtensionPackage
 import app.kirinbok.engine.extensions.ExtensionSigningFingerprint
 import app.kirinbok.engine.extensions.anime.AnimeRepositoryAdapter
 import app.kirinbok.engine.extensions.http.ExtensionHttpClient
@@ -16,11 +19,12 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class ExtensionRepositoryManager(context: Context) {
-    private val preferences = context.getSharedPreferences(
+    private val appContext = context.applicationContext
+    private val preferences = appContext.getSharedPreferences(
         "kirinbok_extension_repositories",
         Context.MODE_PRIVATE,
     )
-    private val cacheDirectory = File(context.filesDir, "extension-catalogues")
+    private val cacheDirectory = File(appContext.filesDir, "extension-catalogues")
     private val json = Json { ignoreUnknownKeys = true }
     private val animeAdapter = AnimeRepositoryAdapter()
     private val mangaAdapter = MangaRepositoryAdapter()
@@ -118,6 +122,70 @@ class ExtensionRepositoryManager(context: Context) {
         save(repositories().map { item ->
             if (item.id == repositoryId) item.copy(trustedSigningKeyFingerprint = null) else item
         })
+    }
+
+    suspend fun downloadAndVerify(
+        repositoryId: String,
+        extension: ExtensionCatalogEntry,
+    ): VerifiedExtensionPackage {
+        val repository = trustedRepository(repositoryId, extension)
+        val apkFile = ExtensionApkDownloader.download(
+            filesDirectory = appContext.filesDir,
+            apkUrl = extension.apkUrl,
+            packageName = extension.packageName,
+            versionCode = extension.versionCode,
+        )
+        return try {
+            ExtensionPackageVerifier.verify(
+                context = appContext,
+                apkFile = apkFile,
+                extension = extension,
+                publishedSigningKeyFingerprint = repository.signingKeyFingerprint,
+                trustedSigningKeyFingerprint = repository.trustedSigningKeyFingerprint,
+            )
+        } catch (error: Throwable) {
+            ExtensionApkDownloader.delete(apkFile)
+            throw error
+        }
+    }
+
+    fun verifyDownloadedPackage(
+        repositoryId: String,
+        extension: ExtensionCatalogEntry,
+        apkFile: File,
+    ): VerifiedExtensionPackage {
+        val repository = trustedRepository(repositoryId, extension)
+        return ExtensionPackageVerifier.verify(
+            context = appContext,
+            apkFile = apkFile,
+            extension = extension,
+            publishedSigningKeyFingerprint = repository.signingKeyFingerprint,
+            trustedSigningKeyFingerprint = repository.trustedSigningKeyFingerprint,
+        )
+    }
+
+    private fun trustedRepository(
+        repositoryId: String,
+        extension: ExtensionCatalogEntry,
+    ): ExtensionRepositorySetting {
+        val repository = repositories().firstOrNull { it.id == repositoryId }
+            ?: throw IllegalArgumentException("Repository no longer exists.")
+        require(repository.enabled) { "Enable this repository before installing an extension." }
+        require(repository.kind == extension.kind) {
+            "Extension content type does not match the selected repository."
+        }
+        require(cachedCatalog(repositoryId).any { it == extension }) {
+            "Extension entry is no longer in the current repository catalogue. Refresh it before installing."
+        }
+
+        val published = ExtensionSigningFingerprint.normalize(repository.signingKeyFingerprint)
+            ?: throw SecurityException("Repository does not publish a valid signing fingerprint.")
+        val trusted = ExtensionSigningFingerprint.normalize(repository.trustedSigningKeyFingerprint)
+            ?: throw SecurityException("Review and trust this repository's signing key before downloading extensions.")
+        if (published != trusted) {
+            throw SecurityException("Repository signing key changed. Review the new fingerprint before downloading.")
+        }
+        return repository
     }
 
     fun setEnabled(repositoryId: String, enabled: Boolean) {

@@ -5,8 +5,11 @@ import app.kirinbok.engine.extensions.ExtensionCatalogEntry
 import app.kirinbok.engine.extensions.ExtensionKind
 import app.kirinbok.engine.extensions.ExtensionRepositorySetting
 import app.kirinbok.engine.extensions.ExtensionSigningFingerprint
+import app.kirinbok.engine.extensions.ExtensionPackageInstaller
+import app.kirinbok.engine.extensions.VerifiedExtensionPackage
 import java.text.DateFormat
 import java.util.Date
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -71,6 +74,9 @@ fun ExtensionsScreen() {
     var refreshingId by remember { mutableStateOf<String?>(null) }
     val expanded = remember { mutableStateMapOf<String, Boolean>() }
     val catalogues = remember { mutableStateMapOf<String, List<ExtensionCatalogEntry>>() }
+    val verifiedApks = remember { mutableStateMapOf<String, VerifiedExtensionPackage>() }
+    var workingExtensionKey by remember { mutableStateOf<String?>(null) }
+    var extensionActionMessage by remember { mutableStateOf<String?>(null) }
 
     fun reload() {
         repositories = manager.repositories()
@@ -151,6 +157,15 @@ fun ExtensionsScreen() {
                 label = { Text("Language filter (e.g. en)") },
             )
         }
+        extensionActionMessage?.let { message ->
+            item {
+                Text(
+                    message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         if (filteredRepositories.isEmpty()) {
             item {
                 Text(
@@ -189,6 +204,57 @@ fun ExtensionsScreen() {
                 onDelete = { pendingDelete = repository },
                 onTrustSigningKey = { pendingTrustKey = repository },
                 onRevokeSigningKey = { pendingRevokeKey = repository },
+                verifiedApks = verifiedApks,
+                workingExtensionKey = workingExtensionKey,
+                onDownloadAndVerify = { entry ->
+                    val key = extensionInstallKey(repository.id, entry)
+                    scope.launch {
+                        workingExtensionKey = key
+                        extensionActionMessage = null
+                        try {
+                            val verified = manager.downloadAndVerify(repository.id, entry)
+                            verifiedApks[key] = verified
+                            extensionActionMessage =
+                                entry.name + " passed package, version, and signing checks. Tap Install to continue."
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (error: Exception) {
+                            extensionActionMessage = error.message ?: "Unable to verify this extension APK."
+                        } finally {
+                            workingExtensionKey = null
+                        }
+                    }
+                },
+                onInstallVerified = { entry ->
+                    val key = extensionInstallKey(repository.id, entry)
+                    val staged = verifiedApks[key]
+                    if (staged == null) {
+                        extensionActionMessage = "Download and verify this extension before installing it."
+                    } else {
+                        try {
+                            val verified = manager.verifyDownloadedPackage(
+                                repository.id,
+                                entry,
+                                staged.apkFile,
+                            )
+                            if (!ExtensionPackageInstaller.canRequestInstallPermission(context)) {
+                                context.startActivity(
+                                    ExtensionPackageInstaller.installPermissionIntent(context),
+                                )
+                                extensionActionMessage =
+                                    "Allow KirinBok to install unknown apps in Android settings, then tap Install again."
+                            } else {
+                                context.startActivity(
+                                    ExtensionPackageInstaller.installIntent(context, verified),
+                                )
+                                extensionActionMessage =
+                                    "Android Package Installer opened. Confirm or cancel the installation on your device."
+                            }
+                        } catch (error: Exception) {
+                            extensionActionMessage = error.message ?: "Unable to open Android Package Installer."
+                        }
+                    }
+                },
             )
         }
     }
@@ -274,6 +340,12 @@ fun ExtensionsScreen() {
     }
 }
 
+
+private fun extensionInstallKey(
+    repositoryId: String,
+    entry: ExtensionCatalogEntry,
+): String = repositoryId + "|" + entry.packageName + "|" + entry.versionCode
+
 @Composable
 private fun RepositoryCard(
     repository: ExtensionRepositorySetting,
@@ -287,6 +359,10 @@ private fun RepositoryCard(
     onDelete: () -> Unit,
     onTrustSigningKey: () -> Unit,
     onRevokeSigningKey: () -> Unit,
+    verifiedApks: Map<String, VerifiedExtensionPackage>,
+    workingExtensionKey: String?,
+    onDownloadAndVerify: (ExtensionCatalogEntry) -> Unit,
+    onInstallVerified: (ExtensionCatalogEntry) -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -423,6 +499,43 @@ private fun RepositoryCard(
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.error,
                                 )
+                            }
+                            val entryKey = extensionInstallKey(repository.id, entry)
+                            val stagedApk = verifiedApks[entryKey]
+                            if (stagedApk != null) {
+                                Text(
+                                    "Verified APK ready: " + stagedApk.apkFile.name,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                TextButton(
+                                    onClick = { onInstallVerified(entry) },
+                                    enabled = workingExtensionKey != entryKey,
+                                ) {
+                                    Text("Install")
+                                }
+                            } else {
+                                TextButton(
+                                    onClick = { onDownloadAndVerify(entry) },
+                                    enabled = repository.enabled && isKeyTrusted &&
+                                        workingExtensionKey != entryKey,
+                                ) {
+                                    if (workingExtensionKey == entryKey) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.height(16.dp),
+                                            strokeWidth = 2.dp,
+                                        )
+                                    }
+                                    Text(
+                                        if (workingExtensionKey == entryKey) {
+                                            "Downloading and verifying"
+                                        } else if (isKeyTrusted) {
+                                            "Download and verify APK"
+                                        } else {
+                                            "Trust repository key first"
+                                        },
+                                    )
+                                }
                             }
                         }
                         HorizontalDivider()

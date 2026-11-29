@@ -53,10 +53,13 @@ Implemented catalogue components:
 - No extension APK or extension source file is embedded in KirinBok.
 - Repository addresses are defaults, not a guarantee that upstream sources remain available.
 - APK metadata and signing fingerprints are verified before any installer handoff. The verifier requires the published fingerprint to match the user's explicitly pinned key.
-- Installation and updates must still use Android's user-consent flow and explicit user action; that handoff is not implemented yet.
+- Extension APKs download to app-private storage with a 128 MiB bound and HTTPS-only redirects. Partial files are removed on failure.
+- After package/version/signer verification, an explicit Install button opens Android Package Installer with a FileProvider URI. If needed, KirinBok opens Android's per-app unknown-source permission settings first.
+- KirinBok never installs silently. The user must confirm the installation in Android's system UI.
+- Install-result tracking, update handling, uninstall controls, and dynamic source execution are not implemented yet.
 - Third-party extension code must not be loaded before package compatibility and signing checks.
 - Mihon warns that third-party repositories/extensions can have broad access to the app; see its [extension safety guidance](https://mihon.app/docs/faq/browse/extensions).
 
 ## Current status
 
-Repository management, catalogue parsing, explicit signing-key pinning, and local APK archive verification are implemented as the Phase 1 foundation. APK download, Android installer consent, extension update/uninstall handling, and dynamic source loading remain pending Phase 1.3–1.4.
+Repository management, catalogue parsing, explicit signing-key pinning, bounded APK download, local package/signature verification, and Android Package Installer handoff are implemented as the Phase 1 foundation. Install-result tracking, extension update/uninstall handling, and dynamic source loading remain pending Phase 1.3–1.4.
