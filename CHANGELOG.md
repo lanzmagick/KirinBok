@@ -4,6 +4,13 @@
 
 _Generated: 29 Nov 2026 • 19:42 MYT_
 
+## 29 Nov 2026 • 19:42 MYT — `cc5ac93`
+
+**Add optional GitHub release signing configuration**  
+By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/cc5ac938cb642fd8ac0d14936831821fc869f111)
+
+- ✏️ Updated: `app/build.gradle.kts`
+
 ## 29 Nov 2026 • 19:42 MYT — `e9db411`
 
 **Fix GitHub Actions expression escaping**  
