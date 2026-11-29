@@ -16,6 +16,17 @@ KirinBok is a single Android application with two independent content domains.
 
 The first scaffold currently places the UI shell in the app module. These boundaries are the target as the project grows; they are not all implemented modules yet.
 
+The first scaffold still places the main navigation shell and placeholder Anime/Manga/Library screens in the app module. Phase 1 has now introduced dedicated code boundaries for `feature/extensions`, `engine/extensions/anime`, `engine/extensions/manga`, and `data/extensions`. The repository manager is backed by app-private settings and per-repository catalogue cache files. Other feature/engine areas remain staged for later roadmap work.
+
+## Extension catalogue flow
+
+- `AnimeRepositoryAdapter` fetches and parses the Aniyomi-style JSON catalogue.
+- `MangaRepositoryAdapter` independently decodes the Mihon-style protobuf index and its JSON variant.
+- `ExtensionRepositoryManager` persists repository settings, enabled state, refresh time, errors, and the count of cached catalogue entries.
+- Successful catalogue snapshots are saved to app-private files. A failed refresh records the error without replacing the last good cache.
+- `AnimeSourceContract` and `MangaSourceContract` are independent runtime contracts only; the APK installer, signature trust and source class loader are not implemented yet.
+
+
 ## Shared data, separate engines
 
 Anime and manga share app navigation, library access, settings, and local storage patterns. They do not share extension contracts or content execution code.
@@ -40,7 +51,7 @@ The **KirinBok APK Release** workflow follows the two-starting-method pattern us
 
 Before compiling, the workflow reads NAME and CODE from `builtsrc/version.kt` and requires the matching `release notes/<version>.md` file. It prepares signing from repository Actions secrets, runs unit tests, builds the Release APK, verifies its package/version/signature, and publishes the APK with SHA-256 checksums as GitHub Release assets. APKs are not uploaded as Actions Artifacts. The workflow does not automatically change the app version.
 
-APK builds are deliberately not started by normal source commits. Trigger files are only created/updated when a build has been requested and the project is ready.
+APK builds are deliberately not started by normal source commits. The KirinDL-style release workflow was prepared early at the user's request, but a workflow-level roadmap gate blocks both manual dispatch and trigger-file starts until Phase 6 is complete and the roadmap explicitly records release approval.
 
 ## Changelog automation
 

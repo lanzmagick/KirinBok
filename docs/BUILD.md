@@ -67,4 +67,4 @@ The signed APK and `SHA256SUMS.txt` are attached to the GitHub Release. The work
 
 ## Current status
 
-The workflow is installed but has not been run. Normal source commits do not trigger APK builds. The first build should be started only after the roadmap reaches a testable/release-ready stage and the release notes, version, and signing secrets are ready.
+The workflow is installed but has not been run. It checks docs/ROADMAP.txt and stops before compilation unless Phase 6 is marked COMPLETED and RELEASE BUILD APPROVAL is explicitly set to APPROVED. Normal source commits do not trigger APK builds. The first build should be started only after the roadmap reaches a testable/release-ready stage and the release notes, version, and signing secrets are ready.

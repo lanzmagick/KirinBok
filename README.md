@@ -20,15 +20,15 @@ The initial catalogue addresses are documented in the app:
 - Manga: Yuzono Komikku/Mihon repository.
 - Manga: Keiyoushi repository.
 
-The current foundation only lists these external repositories. Fetching catalogues, validating packages, installing extensions, and loading their source APIs are not implemented yet.
+The Extensions screen now supports adding, editing, enabling, disabling, removing, and refreshing repositories. Anime JSON and Manga Mihon protobuf/JSON catalogues use separate adapters; successful catalogue snapshots are cached locally. Extension package installation, signature verification, and source execution are not implemented yet.
 
 ## Project status
 
-**Foundation scaffold — roadmap phase**
+**Phase 1 — extension manager foundation in progress**
 
-Currently included: Android project structure, Material 3 navigation shell, separate Anime/Manga/Library screens, the extension repository list, and architecture/roadmap notes.
+Currently included: Android project structure, Material 3 navigation shell, separate Anime/Manga/Library screens, editable external repositories, separate Anime JSON and Manga protobuf catalogue adapters, local catalogue caching, search/language filters, and independent Anime/Manga source contracts.
 
-Not yet included: live source browsing, extension package installation/loading, online playback, manga page fetching, offline downloads, or a release APK.
+Not yet included: extension APK installation and signature verification, loading third-party source code, online playback, manga page fetching, offline downloads, or a release APK.
 
 ## Build and release policy
 

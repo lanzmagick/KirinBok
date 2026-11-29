@@ -1,49 +1,58 @@
 # Extension repositories and compatibility
 
-KirinBok will keep extension packages outside the app bundle. The app stores repository addresses and retrieves catalogue metadata and packages from the configured upstream repository only when the user requests it.
+KirinBok keeps extension APKs and extension source code outside the app bundle. It reads catalogue metadata from external repositories; the user decides which extension to trust and install later.
 
-## Initial repository list
+## Initial repositories
 
 ### Anime
 
-Yuzono Aniyomi / Anikku repository:
+Yuzono Aniyomi / Anikku catalogue:
 
 https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json
 
-This repository uses the anime extension catalogue expected by Anikku / Aniyomi-compatible clients.
+This is an Aniyomi-style JSON catalogue. The Anime adapter accepts the common list-based index shape and maps package, APK, language, version, icon, and NSFW metadata.
 
 ### Manga
 
-Yuzono Komikku / Mihon repository:
+Yuzono Komikku / Mihon catalogue:
 
 https://github.com/yuzono/manga-repo/raw/repo/index.pb
 
-Keiyoushi repository:
+Keiyoushi catalogue:
 
 https://github.com/keiyoushi/extensions/raw/repo/index.pb
 
-These are manga extension catalogues using the Mihon / Komikku repository format.
+Manga indexes use the Mihon extension-store protobuf model. The current model separates store metadata from an optional extension list or extension-list URL, and records package, resource, library version, version code/name, content warning, and source metadata.
 
-## Why there are separate adapters
+## Why adapters remain separate
 
-The anime repository publishes a JSON catalogue, while the manga repositories use the protobuf index format. Extension APK metadata, package identifiers, source interfaces, and runtime loading contracts also differ. KirinBok must not pass a manga extension through the anime loader or the reverse.
+The Anime repository is not parsed as a Mihon manga store. Package identifiers, source APIs, library versions, and runtime requirements differ.
 
-The implementation is planned as separate adapters:
+Implemented catalogue components:
 
-- AnimeRepositoryAdapter: fetch and parse the Aniyomi-style JSON index.
-- MangaRepositoryAdapter: fetch and parse the Mihon-style protobuf index.
-- ExtensionPackageInstaller: obtain the selected APK and request installation with Android's user-consent flow.
-- AnimeExtensionLoader and MangaExtensionLoader: load only packages matching their respective source API contracts.
+- `AnimeRepositoryAdapter`: fetches and parses the Aniyomi-style Anime JSON index.
+- `MangaRepositoryAdapter`: decodes the Mihon Manga protobuf index and JSON representation.
+- `ExtensionRepositoryManager`: adds, edits, enables, disables, removes, and refreshes repositories.
+- Catalogue entries are cached in app-private storage. A failed refresh leaves the previous successful catalogue intact.
+- The Extensions screen provides Anime/Manga sections, search, language filtering, refresh status, and cached entry details.
+
+## Transport and input validation
+
+- Repository and APK/resource URLs must use HTTPS.
+- Index downloads are limited to 16 MiB.
+- Duplicate repositories within the same content section are rejected.
+- Malformed indexes and network failures are shown against their repository.
+- Cached catalogue data is metadata only; no extension package is downloaded or executed by this phase.
 
 ## Trust and distribution
 
-- No extension source files or extension APKs are embedded in KirinBok.
-- Repository addresses are defaults, not a guarantee that upstream sources are available.
-- Show repository origin, package name, version, and signing identity before installation.
-- Require explicit user action to install or update an extension.
-- Never silently install or update external APKs.
-- Keep third-party licenses and attributions with the implementation that uses them.
+- No extension APK or extension source file is embedded in KirinBok.
+- Repository addresses are defaults, not a guarantee that upstream sources remain available.
+- Before installation is implemented, KirinBok must verify package identity and the signing fingerprint published by the repository.
+- Installation and updates must use Android's user-consent flow and explicit user action.
+- Third-party extension code must not be loaded before package compatibility and signing checks.
+- Mihon warns that third-party repositories/extensions can have broad access to the app; see its [extension safety guidance](https://mihon.app/docs/faq/browse/extensions).
 
 ## Current status
 
-The app currently displays and copies the three repository addresses. Fetching, protobuf/JSON parsing, package verification, installation, and source loading remain future work.
+Repository management and catalogue parsing are implemented as the Phase 1 foundation. APK download/install, signing-key trust, extension update/uninstall handling, and dynamic source loading remain pending Phase 1.3–1.4.

@@ -1,0 +1,19 @@
+# KirinBok — Unreleased development notes
+
+These notes track roadmap work in progress. They are not a published release and do not change the app version.
+
+## Phase 1 — Extension repository foundation
+
+- Added separate Anime JSON and Manga Mihon protobuf/JSON catalogue adapters.
+- Added distinct Anime and Manga source contracts.
+- Added repository add/edit/enable/disable/remove/refresh controls.
+- Added HTTPS URL validation, duplicate checks, bounded index downloads, and refresh error handling.
+- Added last-known-good catalogue caching, extension search, and language filtering.
+- Kept third-party extension APKs and source code outside the KirinBok app bundle.
+
+## Still pending in Phase 1
+
+- Extension APK package metadata and signing-fingerprint verification.
+- Explicit installation/update consent and uninstall handling.
+- Safe source implementation loading and compatibility checks.
+- Full app folder separation and broader integration tests.

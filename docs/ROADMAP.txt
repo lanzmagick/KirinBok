@@ -31,8 +31,10 @@ NON-NEGOTIABLE PROJECT RULES
    c. Build and verify the release package.
 8. Publish release APK files as assets attached to a GitHub Release.
    Do not use GitHub Actions Artifacts as the APK delivery location.
-9. Do not start APK builds while the roadmap and core implementation are being
-   completed. Create the release build workflow only at the release phase.
+9. Do not run APK builds while the roadmap and core implementation are being
+   completed. The release workflow skeleton was prepared early at the user's
+   explicit request, but it must remain blocked until Phase 6 is complete and
+   the user explicitly approves release preparation.
 
 CURRENT PROJECT STATUS
 ----------------------
@@ -45,16 +47,23 @@ Completed foundation:
 - Version source in builtsrc/version.kt.
 - Initial debug build check passed before the build workflow was paused.
 
-Not implemented yet:
-- Live extension catalogue fetching and parsing.
-- Extension installation, updates, package verification, and source loading.
+Phase 1 work now in progress:
+- Editable Anime/Manga repository manager.
+- Separate Anime JSON and Manga Mihon protobuf/JSON catalogue adapters.
+- Persistent repository settings and last-known-good catalogue cache.
+- Search and language filtering for cached catalogue entries.
+- Independent Anime and Manga source contracts (not dynamically loaded).
+
+Still not implemented:
+- Extension APK download/install, signing-key trust, compatibility checks, updates, and source loading.
 - Actual anime source browsing, episode resolution, and video playback.
 - Actual manga source browsing, chapter loading, and page reading.
 - Shared persistent library, download manager, and backups.
 - A release APK.
 
-The Android build workflow has been paused/removed during the roadmap phase.
-Do not add a new APK build workflow until the release phase is approved.
+The KirinDL-style APK workflow skeleton exists because it was explicitly requested,
+but a release gate blocks execution until Phase 6 is complete and the user records
+release approval. No trigger files are present and no APK build has been started.
 
 DEFAULT EXTERNAL REPOSITORIES
 -----------------------------
@@ -91,34 +100,27 @@ Exit criteria:
 
 PHASE 1 — APP ARCHITECTURE AND EXTENSION MANAGER
 ------------------------------------------------
-Status: NOT STARTED
+Status: IN PROGRESS — repository/catalogue foundation landed; package installation and runtime loading remain pending.
 
 1.1 App structure
-[ ] Separate the code by responsibility:
-    - feature/home
-    - feature/anime
-    - feature/manga
-    - feature/library
-    - feature/extensions
-    - feature/downloads
-    - feature/settings
-    - engine/player
-    - engine/reader
-    - engine/extensions
-    - data and shared/core utilities
-[ ] Keep common UI, navigation, settings, and storage shared.
-[ ] Keep Anime and Manga domain models and source APIs separate.
-[ ] Add persistent storage for repository settings, favourites, and progress.
+[x] Introduce dedicated feature/extensions, engine/extensions/anime,
+    engine/extensions/manga, and data/extensions responsibilities.
+[ ] Finish moving the remaining Home, Anime, Manga, Library, Downloads,
+    Settings, Player, Reader, and shared/core code into their target folders.
+[x] Keep the common navigation shell shared.
+[x] Keep Anime and Manga catalogue models/adapters and source contracts separate.
+[x] Persist extension repository settings and catalogue snapshots.
+[ ] Add persistent storage for favourites, library entries, and media progress.
 
 1.2 Repository manager
-[ ] Build an Extensions screen with Anime and Manga sections.
-[ ] Add, edit, enable, disable, remove, and refresh repository entries.
-[ ] Show repository name, URL, content type, last refresh, and error state.
-[ ] Fetch the Anime JSON catalogue separately from Manga protobuf catalogues.
-[ ] Validate index responses, handle unavailable repositories, and cache the
-    last valid catalogue.
-[ ] Add search and language filters for installed and available extensions.
-[ ] Show extension name, version, language, package ID, and originating repo.
+[x] Build an Extensions screen with separate Anime and Manga sections.
+[x] Add, edit, enable, disable, remove, and refresh repository entries.
+[x] Show repository name, URL, content type, last refresh, and error state.
+[x] Fetch Anime JSON separately from Manga Mihon protobuf/JSON catalogues.
+[x] Validate HTTPS index URLs, bound download size, show unavailable-repository
+    errors, and cache the last successful catalogue without replacing it on failure.
+[x] Add search and language filters for cached available extensions.
+[x] Show extension name, version, language, package ID, and repository context.
 
 1.3 Extension package handling
 [ ] Inspect the package metadata and signing identity before installation.
@@ -130,11 +132,12 @@ Status: NOT STARTED
 [ ] Add clear compatibility errors and a way to open the upstream repository.
 
 1.4 Separate source adapters
-[ ] Implement the Anime repository/index adapter.
-[ ] Implement the Manga repository/index adapter.
-[ ] Define separate Anime source and Manga source interfaces.
+[x] Implement the Anime JSON repository/index adapter.
+[x] Implement the Manga protobuf/JSON repository/index adapter.
+[x] Define separate Anime source and Manga source interfaces.
 [ ] Verify package compatibility before loading source implementations.
-[ ] Add tests for catalogue parsing, invalid data, duplicate entries, and errors.
+[x] Add initial tests for catalogue parsing, malformed data, and duplicate Anime package entries.
+[ ] Add broader integration/error tests against real upstream catalogues.
 
 Phase 1 exit criteria:
 - Both repository formats can be refreshed and displayed.
@@ -301,7 +304,15 @@ Phase 6 exit criteria:
 
 PHASE 7 — GITHUB RELEASE APK
 ----------------------------
-Status: BLOCKED UNTIL PHASES 1–6 ARE READY
+Status: BLOCKED UNTIL PHASES 1–6 ARE READY AND USER APPROVES
+
+The release workflow skeleton was prepared ahead of this phase at the user's
+explicit request. A workflow-level gate checks that Phase 6 is marked COMPLETED
+and that the line below is explicitly changed to APPROVED. Do not create release
+trigger files or run the workflow before that approval.
+
+RELEASE BUILD APPROVAL: NOT APPROVED
+
 
 Release method:
 - The release APK must be attached to a GitHub Release.
@@ -324,8 +335,8 @@ Required order for every release:
 8. Attach the APK file(s) directly to that GitHub Release.
 9. Verify the release page contains the correct APK and release notes.
 
-Do not execute Phase 7 now. No release APK is being built as part of the
-current roadmap task.
+Do not execute Phase 7 now. The workflow is gated, no trigger files exist, and
+no release APK is being built as part of current roadmap work.
 
 NEXT DEVELOPMENT PRIORITY
 -------------------------

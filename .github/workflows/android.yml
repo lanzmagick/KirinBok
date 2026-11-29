@@ -68,6 +68,21 @@ jobs:
       - name: Grant execute permission
         run: chmod +x gradlew
 
+      - name: Check roadmap release gate
+        shell: python
+        run: |
+          from pathlib import Path
+          roadmap = Path("docs/ROADMAP.txt").read_text(encoding="utf-8")
+          phase_six_header = "PHASE 6 — TESTING AND RELEASE PREPARATION"
+          phase_seven_header = "PHASE 7 — GITHUB RELEASE APK"
+          if phase_six_header not in roadmap or phase_seven_header not in roadmap:
+              raise SystemExit("APK build blocked: roadmap release sections are missing.")
+          phase_six = roadmap.split(phase_six_header, 1)[1].split(phase_seven_header, 1)[0]
+          if "Status: COMPLETED" not in phase_six:
+              raise SystemExit("APK build blocked: complete Phase 6 in docs/ROADMAP.txt first.")
+          if "RELEASE BUILD APPROVAL: APPROVED" not in roadmap:
+              raise SystemExit("APK build blocked: explicit release approval is not recorded in docs/ROADMAP.txt.")
+
       - name: Resolve release channel and validate version
         id: release_meta
         shell: python
