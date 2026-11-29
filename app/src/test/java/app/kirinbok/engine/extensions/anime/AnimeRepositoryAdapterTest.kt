@@ -11,7 +11,7 @@ class AnimeRepositoryAdapterTest {
     fun parsesAniyomiListAndResolvesRelativeApkUrls() {
         val source = """
             {"list":[{"name":"Sample Anime","pkg":"eu.kanade.tachiyomi.animeextension.en.sample",
-            "apk":"apk/sample.apk","lang":"en","code":12,"version":"14.12","nsfw":0}]}
+            "apk":"sample.apk","lang":"en","code":12,"version":"14.12","nsfw":0}]}
         """.trimIndent()
         val result = adapter.parse(source.toByteArray(), "https://example.org/repo/index.min.json")
         assertEquals(1, result.size)
