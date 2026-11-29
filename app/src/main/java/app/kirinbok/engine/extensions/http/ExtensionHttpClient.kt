@@ -1,5 +1,6 @@
 package app.kirinbok.engine.extensions.http
 
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
@@ -34,11 +35,22 @@ object ExtensionHttpClient {
             if (body.contentLength() > MAX_INDEX_BYTES) {
                 throw IOException("Repository index is larger than the 16 MiB safety limit.")
             }
-            val bytes = body.bytes()
-            if (bytes.isEmpty()) throw IOException("Repository returned an empty index.")
-            if (bytes.size.toLong() > MAX_INDEX_BYTES) {
-                throw IOException("Repository index is larger than the 16 MiB safety limit.")
+            val output = ByteArrayOutputStream()
+            body.byteStream().use { input ->
+                val buffer = ByteArray(8 * 1024)
+                var total = 0L
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    if (total > MAX_INDEX_BYTES) {
+                        throw IOException("Repository index is larger than the 16 MiB safety limit.")
+                    }
+                    output.write(buffer, 0, count)
+                }
             }
+            val bytes = output.toByteArray()
+            if (bytes.isEmpty()) throw IOException("Repository returned an empty index.")
             bytes
         }
     }
