@@ -1,0 +1,338 @@
+KIRINBOK — DEVELOPMENT ROADMAP
+================================
+
+PROJECT GOAL
+------------
+Build one Android app for watching anime and reading manga. The app should
+follow the clean browsing, library, details, and reader/player interaction
+patterns of Komikku and Anikku, while keeping KirinBok's own app identity and
+implementation.
+
+Anime and Manga must remain separate content domains inside one app:
+- One shared Home, Library, Downloads, History, and Settings experience.
+- A dedicated Anime area with its own source adapters and video player.
+- A dedicated Manga area with its own source adapters and manga reader.
+- One Extensions manager with separate Anime and Manga repository sections.
+
+NON-NEGOTIABLE PROJECT RULES
+----------------------------
+1. Do not bundle extension APKs or extension source code inside KirinBok.
+2. Load extension catalogues from external repositories. The user chooses which
+   extension to install.
+3. Keep Anime and Manga extension adapters separate. Their catalogue formats,
+   package IDs, source APIs, and runtime requirements are not interchangeable.
+4. Do not silently install, update, or run third-party extension packages.
+5. Keep the existing app layout direction clean and content-focused. Do not
+   redesign screens without a feature reason.
+6. Record meaningful changes in release notes.
+7. Before any release APK build:
+   a. Update the release notes first.
+   b. Bump the version in builtsrc/version.kt.
+   c. Build and verify the release package.
+8. Publish release APK files as assets attached to a GitHub Release.
+   Do not use GitHub Actions Artifacts as the APK delivery location.
+9. Do not start APK builds while the roadmap and core implementation are being
+   completed. Create the release build workflow only at the release phase.
+
+CURRENT PROJECT STATUS
+----------------------
+Completed foundation:
+- Android project scaffold using Kotlin and Jetpack Compose.
+- Material 3 app theme and initial navigation shell.
+- Home, Anime, Manga, and Library placeholder screens.
+- Initial list of external extension repositories.
+- Architecture and extension compatibility notes.
+- Version source in builtsrc/version.kt.
+- Initial debug build check passed before the build workflow was paused.
+
+Not implemented yet:
+- Live extension catalogue fetching and parsing.
+- Extension installation, updates, package verification, and source loading.
+- Actual anime source browsing, episode resolution, and video playback.
+- Actual manga source browsing, chapter loading, and page reading.
+- Shared persistent library, download manager, and backups.
+- A release APK.
+
+The Android build workflow has been paused/removed during the roadmap phase.
+Do not add a new APK build workflow until the release phase is approved.
+
+DEFAULT EXTERNAL REPOSITORIES
+-----------------------------
+ANIME
+Yuzono Anime / Anikku catalogue:
+https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json
+
+MANGA
+Yuzono Komikku / Mihon catalogue:
+https://github.com/yuzono/manga-repo/raw/repo/index.pb
+
+Keiyoushi catalogue:
+https://github.com/keiyoushi/extensions/raw/repo/index.pb
+
+These URLs are initial defaults. The app must allow the user to add, disable,
+remove, and refresh repositories. Repository availability and compatibility
+must be checked when the repository manager is implemented.
+
+PHASE 0 — FOUNDATION AND PROJECT RULES
+--------------------------------------
+Status: COMPLETED
+
+[x] Create the Android app scaffold.
+[x] Add the initial Material 3 theme and app navigation.
+[x] Add Home, Anime, Manga, and Library placeholders.
+[x] Add the initial external repository list.
+[x] Document architecture and the no-bundled-extension policy.
+[x] Set up builtsrc/version.kt as the version source.
+[x] Complete an initial debug build check.
+
+Exit criteria:
+- The app opens and the initial navigation works.
+- The project structure and version source are documented.
+
+PHASE 1 — APP ARCHITECTURE AND EXTENSION MANAGER
+------------------------------------------------
+Status: NOT STARTED
+
+1.1 App structure
+[ ] Separate the code by responsibility:
+    - feature/home
+    - feature/anime
+    - feature/manga
+    - feature/library
+    - feature/extensions
+    - feature/downloads
+    - feature/settings
+    - engine/player
+    - engine/reader
+    - engine/extensions
+    - data and shared/core utilities
+[ ] Keep common UI, navigation, settings, and storage shared.
+[ ] Keep Anime and Manga domain models and source APIs separate.
+[ ] Add persistent storage for repository settings, favourites, and progress.
+
+1.2 Repository manager
+[ ] Build an Extensions screen with Anime and Manga sections.
+[ ] Add, edit, enable, disable, remove, and refresh repository entries.
+[ ] Show repository name, URL, content type, last refresh, and error state.
+[ ] Fetch the Anime JSON catalogue separately from Manga protobuf catalogues.
+[ ] Validate index responses, handle unavailable repositories, and cache the
+    last valid catalogue.
+[ ] Add search and language filters for installed and available extensions.
+[ ] Show extension name, version, language, package ID, and originating repo.
+
+1.3 Extension package handling
+[ ] Inspect the package metadata and signing identity before installation.
+[ ] Ask the user before installing or updating an extension.
+[ ] Use Android's supported package installation/consent flow.
+[ ] Add extension update, uninstall, disabled, incompatible, and failed states.
+[ ] Never silently execute an extension or silently install an APK.
+[ ] Keep extension packages outside the KirinBok application bundle.
+[ ] Add clear compatibility errors and a way to open the upstream repository.
+
+1.4 Separate source adapters
+[ ] Implement the Anime repository/index adapter.
+[ ] Implement the Manga repository/index adapter.
+[ ] Define separate Anime source and Manga source interfaces.
+[ ] Verify package compatibility before loading source implementations.
+[ ] Add tests for catalogue parsing, invalid data, duplicate entries, and errors.
+
+Phase 1 exit criteria:
+- Both repository formats can be refreshed and displayed.
+- The user can install and manage extensions with explicit consent.
+- Anime and Manga sources are loaded only through their matching APIs.
+- No extension APK/source code is embedded in KirinBok.
+
+PHASE 2 — MANGA BROWSING AND READER
+-----------------------------------
+Status: NOT STARTED
+
+2.1 Manga discovery
+[ ] Browse installed Manga sources.
+[ ] Add global manga search and per-source search.
+[ ] Add filters such as category, language, status, and latest updates where
+    supported by the source.
+[ ] Add manga detail pages with cover, title, author, description, genres,
+    status, source, and available chapters.
+[ ] Add source preferences and source-specific settings where supported.
+
+2.2 Chapter management
+[ ] List chapters with chapter number, title, scanlator, and upload date.
+[ ] Sort and reverse chapter order.
+[ ] Mark chapters as read/unread.
+[ ] Add download selection and queue controls.
+[ ] Handle deleted chapters, missing pages, and source errors gracefully.
+
+2.3 Manga reader
+[ ] Implement a reader independent from the Anime video player.
+[ ] Support vertical continuous / webtoon reading.
+[ ] Support horizontal paged reading.
+[ ] Support left-to-right and right-to-left page order.
+[ ] Support single-page and double-page layouts where appropriate.
+[ ] Add page progress, chapter progress, and next/previous chapter navigation.
+[ ] Add zoom, fit width, fit height, brightness, orientation, and full-screen
+    controls.
+[ ] Add page preloading, image cache, retry, and failed-page handling.
+[ ] Restore the last page and reading position after closing the app.
+[ ] Add tablet-friendly reader layout and gestures.
+
+2.4 Offline reading
+[ ] Download chapters for offline reading.
+[ ] Add pause, resume, retry, cancel, and delete download controls.
+[ ] Keep downloaded chapter files organized by manga and chapter.
+[ ] Show storage usage and allow downloaded chapter cleanup.
+
+Phase 2 exit criteria:
+- A manga can be searched, opened, and its chapters listed from an installed
+  extension.
+- A chapter can be read using supported reading modes.
+- Reading progress restores correctly.
+- Downloaded chapters open without a network connection.
+
+PHASE 3 — ANIME BROWSING AND VIDEO PLAYER
+-----------------------------------------
+Status: NOT STARTED
+
+3.1 Anime discovery
+[ ] Browse installed Anime sources.
+[ ] Add global Anime search and per-source search.
+[ ] Add latest, popular, genre, and filter listings where supported by sources.
+[ ] Add anime detail pages with cover, title, synopsis, genres, status, and
+    source information.
+[ ] Add season/season-group and episode listings.
+[ ] Show watched, unwatched, and partially watched episode states.
+
+3.2 Stream resolution
+[ ] Read available video options from the installed Anime extension.
+[ ] Show available servers, qualities, and stream variants.
+[ ] Resolve direct stream URLs and supported embedded hosts through the
+    extension's contract.
+[ ] Handle expired URLs, unavailable servers, redirects, and playback errors.
+[ ] Support subtitle and audio track metadata where provided.
+[ ] Do not hardcode one anime website as the only provider.
+
+3.3 Video player
+[ ] Select and integrate a suitable Android playback engine.
+[ ] Evaluate the mpv-based approach used by Anikku, plus maintenance,
+    compatibility, and licence requirements before adopting dependencies.
+[ ] Add play/pause, seek, timeline, skip interval, and playback speed.
+[ ] Add audio track and subtitle selection.
+[ ] Add subtitle size/style/position settings where supported.
+[ ] Add screen lock, orientation, gestures, and brightness/volume controls.
+[ ] Add picture-in-picture and resume playback.
+[ ] Add next episode and previous episode controls.
+[ ] Save watch progress and restore it when playback resumes.
+[ ] Handle rotation, app backgrounding, audio focus, and process recreation.
+
+3.4 Offline anime
+[ ] Download supported episodes where the extension provides a downloadable
+    media source and its terms/implementation allow it.
+[ ] Add download queue, progress, retry, cancel, and storage management.
+[ ] Support local playback of downloaded episodes.
+
+Phase 3 exit criteria:
+- An anime can be searched and opened from an installed Anime extension.
+- An episode can resolve a playable stream and play in the built-in player.
+- Subtitle/audio choices and playback progress work where the source supports
+  them.
+- Playback resumes after leaving and reopening the player.
+
+PHASE 4 — SHARED LIBRARY, HISTORY, AND UPDATES
+----------------------------------------------
+Status: NOT STARTED
+
+[ ] Combine Anime and Manga entries in one Library.
+[ ] Provide All, Anime, and Manga filters.
+[ ] Add favourites, categories, tags, and sorting.
+[ ] Add continue watching and continue reading sections.
+[ ] Show episode/chapter progress and last activity.
+[ ] Add update checking for followed series and manga.
+[ ] Keep update checking separate for Anime and Manga sources.
+[ ] Add history for watched episodes and read chapters.
+[ ] Add clear-history and remove-from-library actions.
+[ ] Add backup and restore for library entries, progress, and app preferences.
+[ ] Do not include extension APK files in library backups.
+
+Phase 4 exit criteria:
+- Anime and Manga are manageable from one persistent library.
+- Progress, history, and filters survive app restarts.
+- Continue actions open the correct player or reader.
+
+PHASE 5 — USER EXPERIENCE, SETTINGS, AND DEVICE SUPPORT
+-------------------------------------------------------
+Status: NOT STARTED
+
+[ ] Refine loading, empty, offline, and error states.
+[ ] Add consistent search and filter interactions.
+[ ] Add settings for reader, player, downloads, extensions, library, and theme.
+[ ] Support system theme, dark theme, and light theme.
+[ ] Check accessibility, content descriptions, font scaling, and touch targets.
+[ ] Optimise lists, image loading, caching, and database queries.
+[ ] Check phone and tablet layouts.
+[ ] Test Android back navigation and app process recreation.
+[ ] Add translations after the main interface strings are stable.
+
+Phase 5 exit criteria:
+- Main features remain usable on phone and tablet.
+- Long lists and large libraries remain responsive.
+- Loading, offline, and failure states are understandable.
+
+PHASE 6 — TESTING AND RELEASE PREPARATION
+-----------------------------------------
+Status: NOT STARTED
+
+[ ] Add unit tests for Anime and Manga catalogue adapters.
+[ ] Add tests for extension compatibility and package validation.
+[ ] Test source failures, slow networks, malformed catalogues, and expired URLs.
+[ ] Test Manga reading modes and page restoration.
+[ ] Test Anime stream resolution, player controls, subtitles, and resume.
+[ ] Test download interruptions and offline mode.
+[ ] Test backup and restore.
+[ ] Run Android lint and project checks.
+[ ] Verify permissions, exported components, and package visibility.
+[ ] Review third-party dependency licences and attribution.
+[ ] Update README, architecture notes, and release notes.
+[ ] Confirm all release acceptance criteria before preparing a release.
+
+Phase 6 exit criteria:
+- Critical app flows pass on a real Android device.
+- No known release-blocking crash remains.
+- Release notes and version are ready.
+- The user approves proceeding to a release build.
+
+PHASE 7 — GITHUB RELEASE APK
+----------------------------
+Status: BLOCKED UNTIL PHASES 1–6 ARE READY
+
+Release method:
+- The release APK must be attached to a GitHub Release.
+- GitHub Actions Artifacts must not be used as the APK delivery method.
+- The release workflow should create or update a GitHub Release and upload the
+  APK files as release assets.
+- Do not create a release workflow that builds APKs on every ordinary push.
+- Use a version tag/release trigger after the release notes and version are ready.
+- Keep signing keys and passwords in protected GitHub Secrets; never commit
+  private signing material.
+
+Required order for every release:
+1. Complete and verify the planned feature work.
+2. Update the root release notes.
+3. Bump NAME and CODE in builtsrc/version.kt.
+4. Verify the version shown by Gradle matches version.kt.
+5. Build the signed release APK.
+6. Run install/startup smoke checks on the APK.
+7. Create the GitHub Release with the matching version tag.
+8. Attach the APK file(s) directly to that GitHub Release.
+9. Verify the release page contains the correct APK and release notes.
+
+Do not execute Phase 7 now. No release APK is being built as part of the
+current roadmap task.
+
+NEXT DEVELOPMENT PRIORITY
+-------------------------
+Start with Phase 1. First design the separate Anime and Manga extension
+contracts and repository manager. Once real sources can be loaded safely,
+implement the Manga reader and Anime player as independent engines. Only
+after those core features are usable should the shared library and release
+preparation begin.
+
+END OF ROADMAP
