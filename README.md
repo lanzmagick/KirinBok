@@ -20,26 +20,32 @@ The initial catalogue addresses are documented in the app:
 - Manga: Yuzono Komikku/Mihon repository.
 - Manga: Keiyoushi repository.
 
-The Extensions screen now supports adding, editing, enabling, disabling, removing, and refreshing repositories. Anime JSON and Manga Mihon protobuf/JSON catalogues use separate adapters; successful catalogue snapshots are cached locally. Extension package installation, signature verification, and source execution are not implemented yet.
+The Extensions screen supports adding, editing, enabling, disabling, removing, and refreshing repositories. Anime JSON and Manga Mihon protobuf/JSON catalogues use separate adapters; successful catalogue snapshots are cached locally. Extension APK verification, explicit Android installer handoff, installed-extension inventory, and compatibility gates are implemented. Third-party source execution remains blocked until the matching Anime or Manga host runtime is integrated.
 
 ## Project status
 
-**Phase 1 — extension manager foundation in progress**
+**Phase 0 — foundation: completed.**
 
-Currently included: Android project structure, Material 3 navigation shell, separate Anime/Manga/Library screens, editable external repositories, separate Anime JSON and Manga protobuf catalogue adapters, local catalogue caching, search/language filters, and independent Anime/Manga source contracts.
+**Phase 1 — extension manager and app architecture: completed.**
 
-Not yet included: extension APK installation and signature verification, loading third-party source code, online playback, manga page fetching, offline downloads, or a release APK.
+**Phase 2 — Manga browsing and reader: in progress.** The Manga search/detail/chapter UI, gated source registry, reader modes, saved reading progress, and private offline chapter storage are implemented. The remaining major blocker is a compatible KeiSource/Mihon host runtime (libVersion 1.6) and its authenticated network/image bridge; installed extension APKs are not yet executed by KirinBok. Reader navigation/preloading, more reader controls, download pause/resume/cancel, and real-device validation also remain.
+
+**Later phases:** Anime browsing and playback (Phase 3), shared Library/history completion (Phase 4), UX/device support (Phase 5), and full testing/release preparation (Phase 6) are not yet complete. The release APK phase remains gated until Phase 6 is complete and release approval is recorded.
+
+The latest Phase 2 unit-test run passed after the Material 3 reader opt-in fix. This is a test result, not a real-device or live-extension verification.
 
 ## Build and release policy
 
-The KirinDL-style **KirinBok APK Release** workflow is prepared but has not been run. It offers two ways to start a build:
+The KirinDL-style **KirinBok APK Release** workflow is prepared but remains blocked until the roadmap reaches Phase 6 completion and release approval is explicitly recorded. Before a permitted release build:
 
-- **Manual (you):** GitHub Actions → KirinBok APK Release → Run workflow, then choose Stable or Pre-release.
-- **Trigger file (ChatGPT):** when you ask me to build, I update one release trigger file on main to start the same workflow.
+1. Update the matching root release note first.
+2. Bump NAME and CODE in `builtsrc/version.kt`.
+3. Build and verify the signed APKs.
+4. Attach the APKs and SHA-256 checksum to a GitHub Release.
 
-Before a build, update the release note first and then bump NAME and CODE in `builtsrc/version.kt`. The workflow validates both, signs the APK using repository Actions secrets, and attaches the APK plus SHA-256 checksum to a GitHub Release. It does not upload APKs as Actions Artifacts.
+The workflow signs the APK using repository Actions secrets. It does not upload APKs as Actions Artifacts. See [docs/BUILD.md](docs/BUILD.md) for the release gate and signing setup.
 
-APK builds remain paused until the roadmap reaches a testable/release-ready stage. See [docs/BUILD.md](docs/BUILD.md) for the two methods and signing setup.
+APK builds remain paused while roadmap implementation and real-device acceptance are incomplete.
 
 ## 📋 Auto Changelog
 
