@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -21,9 +23,33 @@ val appVersionName = readVersionConstant("NAME")
 val appVersionCode = readVersionConstant("CODE").toInt()
 val appVersionChannel = readVersionConstant("CHANNEL")
 
+val releaseSigningPropertiesFile = rootProject.file("keystore.properties")
+val releaseSigningProperties = Properties().apply {
+    if (releaseSigningPropertiesFile.isFile) {
+        releaseSigningPropertiesFile.inputStream().use { load(it) }
+    }
+}
+val hasReleaseSigning = listOf(
+    "keyAlias",
+    "keyPassword",
+    "storeFile",
+    "storePassword",
+).all { !releaseSigningProperties.getProperty(it).isNullOrBlank() }
+
 android {
     namespace = "app.kirinbok"
     compileSdk = 36
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("githubRelease") {
+                keyAlias = releaseSigningProperties.getProperty("keyAlias")
+                keyPassword = releaseSigningProperties.getProperty("keyPassword")
+                storeFile = rootProject.file(releaseSigningProperties.getProperty("storeFile"))
+                storePassword = releaseSigningProperties.getProperty("storePassword")
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "app.kirinbok"
@@ -36,6 +62,14 @@ android {
             "APP_CHANNEL",
             34.toChar().toString() + appVersionChannel + 34.toChar().toString(),
         )
+    }
+
+    buildTypes {
+        getByName("release") {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("githubRelease")
+            }
+        }
     }
 
     buildFeatures {
