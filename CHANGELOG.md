@@ -4,6 +4,13 @@
 
 _Generated: 29 Nov 2026 • 20:08 MYT_
 
+## 29 Nov 2026 • 20:08 MYT — `c0c63f1`
+
+**Align manga protobuf model with Mihon store schema**  
+By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/c0c63f1f16ac811bd66489fa3a4d7314d749a570)
+
+- ✏️ Updated: `app/src/main/java/app/kirinbok/engine/extensions/manga/MangaRepositoryAdapter.kt`
+
 ## 29 Nov 2026 • 20:08 MYT — `0b0baff`
 
 **Test gzip-compressed Mihon protobuf decoding**  
@@ -119,10 +126,3 @@ By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commi
 By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/36205331b62101d5db9178b693c37643f4cb5c6d)
 
 - ✏️ Updated: `docs/ARCHITECTURE.md`
-
-## 29 Nov 2026 • 19:42 MYT — `cc5ac93`
-
-**Add optional GitHub release signing configuration**  
-By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/cc5ac938cb642fd8ac0d14936831821fc869f111)
-
-- ✏️ Updated: `app/build.gradle.kts`
