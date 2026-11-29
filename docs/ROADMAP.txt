@@ -78,9 +78,10 @@ https://github.com/yuzono/manga-repo/raw/repo/index.pb
 Keiyoushi catalogue:
 https://github.com/keiyoushi/extensions/raw/repo/index.pb
 
-These URLs are initial defaults. The app must allow the user to add, disable,
-remove, and refresh repositories. Repository availability and compatibility
-must be checked when the repository manager is implemented.
+These URLs are initial defaults. The Extensions manager now allows the user to
+add, edit, enable, disable, remove, and refresh repositories. Upstream
+availability and extension compatibility must still be verified during source
+integration and APK installation.
 
 PHASE 0 — FOUNDATION AND PROJECT RULES
 --------------------------------------
@@ -100,7 +101,7 @@ Exit criteria:
 
 PHASE 1 — APP ARCHITECTURE AND EXTENSION MANAGER
 ------------------------------------------------
-Status: IN PROGRESS — repository/catalogue foundation landed; package installation and runtime loading remain pending.
+Status: IN PROGRESS — repository/catalogue, APK verification, bounded download, and Android installer handoff are in place; install-result tracking and runtime loading remain pending.
 
 1.1 App structure
 [x] Separate Home, Anime, Manga, Library, and Extensions into feature folders.
@@ -135,8 +136,7 @@ Status: IN PROGRESS — repository/catalogue foundation landed; package installa
 [x] Hand verified APKs to Android Package Installer only after explicit user tap;
     request Android's per-app unknown-source permission when needed.
 [ ] Track installation results and installed/disabled/incompatible extension states.
-[ ] Add extension update and uninstall handling.
-[ ] Add extension update, uninstall, disabled, incompatible, and failed states.
+[ ] Add extension update and uninstall handling, including failed/cancelled states.
 [ ] Never silently execute an extension or silently install an APK.
 [ ] Keep extension packages outside the KirinBok application bundle.
 [ ] Add clear compatibility errors and a way to open the upstream repository.

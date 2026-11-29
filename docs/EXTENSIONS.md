@@ -46,7 +46,7 @@ Implemented catalogue components:
 - Gzip-compressed Mihon protobuf indexes and extension-list payloads are decompressed before parsing.
 - Duplicate repositories within the same content section are rejected.
 - Malformed indexes and network failures are shown against their repository.
-- Cached catalogue data is metadata only; no extension package is downloaded or executed by this phase.
+- Catalogue snapshots contain metadata only. An APK is downloaded only after an explicit user action, into app-private storage for verification; no extension source code is executed by this phase.
 
 ## Trust and distribution
 
