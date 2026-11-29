@@ -4,6 +4,13 @@
 
 _Generated: 29 Nov 2026 • 20:09 MYT_
 
+## 29 Nov 2026 • 20:09 MYT — `e276a06`
+
+**Bound decompressed manga catalogue size**  
+By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/e276a060900f170a695ce896465128ae13e47bac)
+
+- ✏️ Updated: `app/src/main/java/app/kirinbok/engine/extensions/manga/MangaRepositoryAdapter.kt`
+
 ## 29 Nov 2026 • 20:09 MYT — `2319f2b`
 
 **Document gzip-compressed manga index support**  
@@ -120,10 +127,3 @@ By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commi
 By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/127d24b1c963d9ce023d7f3a2a7e7cefe42c9fcd)
 
 - ✏️ Updated: `app/build.gradle.kts`
-
-## 29 Nov 2026 • 19:43 MYT — `0aaa134`
-
-**Add APK workflow usage and release signing guide**  
-By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/0aaa13488bd3692a8d6190b5b6c028df2d70f771)
-
-- ➕ Added: `docs/BUILD.md`
