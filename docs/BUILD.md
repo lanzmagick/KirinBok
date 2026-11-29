@@ -27,6 +27,18 @@ The workflow exposes two release channels:
 
 Both channels compile the Android release build type. The channel controls the GitHub Release metadata; it does not create a different app package.
 
+## APK variants
+
+The Release build creates five APKs, matching KirinDL's ABI split pattern:
+
+- Universal — works across supported ABIs.
+- ARM64-v8a.
+- ARMv7 (armeabi-v7a).
+- x86.
+- x86_64.
+
+Every APK is checked for the expected package ID, version name, version code, and signing certificate. A SHA256SUMS.txt file is generated for all five APKs and published beside them.
+
 ## Required version workflow
 
 Before any APK build:
