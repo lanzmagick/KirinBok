@@ -32,7 +32,14 @@ Not yet included: live source browsing, extension package installation/loading, 
 
 ## Build and release policy
 
-APK builds are paused while the roadmap and core features are being implemented. When the app is release-ready, the signed APK will be published as an asset attached to a GitHub Release. GitHub Actions Artifacts will not be used as the APK download location.
+The KirinDL-style **KirinBok APK Release** workflow is prepared but has not been run. It offers two ways to start a build:
+
+- **Manual (you):** GitHub Actions → KirinBok APK Release → Run workflow, then choose Stable or Pre-release.
+- **Trigger file (ChatGPT):** when you ask me to build, I update one release trigger file on main to start the same workflow.
+
+Before a build, update the release note first and then bump NAME and CODE in `builtsrc/version.kt`. The workflow validates both, signs the APK using repository Actions secrets, and attaches the APK plus SHA-256 checksum to a GitHub Release. It does not upload APKs as Actions Artifacts.
+
+APK builds remain paused until the roadmap reaches a testable/release-ready stage. See [docs/BUILD.md](docs/BUILD.md) for the two methods and signing setup.
 
 ## 📋 Auto Changelog
 
