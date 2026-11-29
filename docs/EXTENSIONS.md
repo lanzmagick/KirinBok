@@ -57,10 +57,12 @@ Implemented catalogue components:
 - After package/version/signer verification, an explicit Install button creates an Android PackageInstaller session from the verified private APK.
 - Android's installer confirmation is launched when required. KirinBok never silently installs; the user must confirm the system prompt.
 - Install results are persisted and displayed as pending, installed, cancelled, or failed.
-- Update handling, uninstall controls, and dynamic source execution are not implemented yet.
-- Third-party extension code must not be loaded before package compatibility and signing checks.
+- Installed extension inventory, per-KirinBok disable state, update detection, and explicit Android update/uninstall handoff are implemented.
+- The Manga app-facing source contract/registry is now present, but it is not a package class loader and no installed Manga extension is executed by it.
+- Current Yuzono/Keiyoushi sources use the KeiSource libVersion 1.6 API family. A compatible host runtime and source network bindings are still required before live source browsing is enabled.
+- Third-party extension code must not be loaded before package compatibility, signing trust, media-kind, and enabled-state checks.
 - Mihon warns that third-party repositories/extensions can have broad access to the app; see its [extension safety guidance](https://mihon.app/docs/faq/browse/extensions).
 
 ## Current status
 
-Repository management, catalogue parsing, explicit signing-key pinning, bounded APK download, local package/signature verification, and Android Package Installer handoff are implemented as the Phase 1 foundation. Install-result tracking, extension update/uninstall handling, and dynamic source loading remain pending Phase 1.3–1.4.
+Phase 1 repository/package management and install handoff are complete. Phase 2 adds the Manga browsing/detail/chapter UI, gated source registry, persistent reading progress, reading modes, and private offline chapter storage. The matching KeiSource/Mihon host runtime remains the blocker for live installed Manga sources; installing an APK does not by itself make it executable by KirinBok.

@@ -1,4 +1,5 @@
 package app.kirinbok.feature.downloads
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,30 +19,65 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import app.kirinbok.data.downloads.DownloadQueueStore
+import app.kirinbok.data.manga.MangaOfflineStore
 
 @Composable
 fun DownloadsScreen() {
     val context = LocalContext.current
     var tasks by remember { mutableStateOf(DownloadQueueStore.tasks(context)) }
-    LaunchedEffect(context) { tasks = DownloadQueueStore.tasks(context) }
-    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    var offlineBytes by remember { mutableStateOf(MangaOfflineStore.storageBytes(context)) }
+
+    LaunchedEffect(context) {
+        tasks = DownloadQueueStore.tasks(context)
+        offlineBytes = MangaOfflineStore.storageBytes(context)
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Downloads", style = MaterialTheme.typography.headlineMedium)
-                Text("Queue storage is ready. Anime episode and manga chapter download engines will be added with their media phases.",
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "Manga chapters are saved in app-private storage. Anime episode downloads will use the separate Player/Anime engine.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    "Offline Manga: " + formatBytes(offlineBytes),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
         }
-        if (tasks.isEmpty()) item { Text("No downloads yet.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        else items(tasks, key = { it.id }) { task ->
-            Card { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(task.title, style = MaterialTheme.typography.titleMedium)
-                Text(task.kind.name + " • " + task.state.name)
-                Text((task.progressFraction * 100f).toInt().toString() + "% • " + task.destination,
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                task.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            } }
+        if (tasks.isEmpty()) {
+            item { Text("No downloads in the queue.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        } else {
+            items(tasks, key = { it.id }) { task ->
+                Card {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(task.title, style = MaterialTheme.typography.titleMedium)
+                        Text(task.kind.name + " • " + task.state.name)
+                        Text(
+                            (task.progressFraction * 100f).toInt().toString() + "% • " + task.destination,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        task.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    }
+                }
+            }
         }
     }
+}
+
+private fun formatBytes(bytes: Long): String {
+    if (bytes < 1024L) return bytes.toString() + " B"
+    val kib = bytes / 1024.0
+    if (kib < 1024.0) return "%.1f KiB".format(kib)
+    val mib = kib / 1024.0
+    if (mib < 1024.0) return "%.1f MiB".format(mib)
+    return "%.2f GiB".format(mib / 1024.0)
 }

@@ -165,49 +165,72 @@ Phase 1 exit criteria:
 
 PHASE 2 — MANGA BROWSING AND READER
 -----------------------------------
-Status: NOT STARTED
+Status: IN PROGRESS — Manga discovery/detail/chapter UI, the source registry
+contract, reader modes, reading progress, and private offline chapter storage
+are implemented. A compatible KeiSource/Mihon host runtime and its live source
+registration are still pending; the UI must not claim that installed extension
+APKs are already executing.
 
 2.1 Manga discovery
-[ ] Browse installed Manga sources.
-[ ] Add global manga search and per-source search.
-[ ] Add filters such as category, language, status, and latest updates where
-    supported by the source.
-[ ] Add manga detail pages with cover, title, author, description, genres,
-    status, source, and available chapters.
-[ ] Add source preferences and source-specific settings where supported.
+[ ] Connect installed and trusted Manga extension APKs through the matching
+    libVersion 1.6 KeiSource/Mihon host runtime.
+[x] Add the host-side Manga source contract and gated Manga source registry.
+[x] Add Manga search UI, source selection, language filtering, and Popular/Latest
+    views behind the registered-source interface.
+[x] Add Manga detail UI for cover, title, author, artist, description, genres,
+    status, and source information.
+[ ] Add category/status filters and configurable source preferences where the
+    active source API supports them.
+[ ] Verify live global and per-source search against installed Yuzono/Keiyoushi
+    extensions after the host runtime is integrated.
 
 2.2 Chapter management
-[ ] List chapters with chapter number, title, scanlator, and upload date.
-[ ] Sort and reverse chapter order.
-[ ] Mark chapters as read/unread.
-[ ] Add download selection and queue controls.
-[ ] Handle deleted chapters, missing pages, and source errors gracefully.
+[x] List chapters with number, title, scanlator, and upload date.
+[x] Sort and reverse chapter order.
+[x] Persist read/unread chapter state.
+[x] Add chapter download queue handoff and progress status.
+[x] Show source failures and retryable chapter/page errors in the Manga flow.
+[ ] Add pause/resume/cancel controls and automatic retry for interrupted jobs.
 
 2.3 Manga reader
-[ ] Implement a reader independent from the Anime video player.
-[ ] Support vertical continuous / webtoon reading.
-[ ] Support horizontal paged reading.
-[ ] Support left-to-right and right-to-left page order.
-[ ] Support single-page and double-page layouts where appropriate.
-[ ] Add page progress, chapter progress, and next/previous chapter navigation.
-[ ] Add zoom, fit width, fit height, brightness, orientation, and full-screen
-    controls.
-[ ] Add page preloading, image cache, retry, and failed-page handling.
-[ ] Restore the last page and reading position after closing the app.
-[ ] Add tablet-friendly reader layout and gestures.
+[x] Implement a reader independent from the Anime video player.
+[x] Support vertical continuous reading.
+[x] Support horizontal paged reading.
+[x] Support left-to-right and right-to-left page order.
+[x] Support single-page and double-page layouts.
+[x] Add page progress and restore the last saved page on reopening a chapter.
+[x] Add zoom controls and fit-width, fit-height, and fit-screen modes.
+[x] Add failed-image retry and explicit previous/next-page navigation.
+[ ] Add cross-chapter next/previous navigation and automatic page preloading.
+[ ] Add brightness/orientation/full-screen options and tablet-specific gestures.
+[ ] Validate authenticated page headers and source-specific image loading through
+    the future runtime network adapter.
 
 2.4 Offline reading
-[ ] Download chapters for offline reading.
-[ ] Add pause, resume, retry, cancel, and delete download controls.
-[ ] Keep downloaded chapter files organized by manga and chapter.
-[ ] Show storage usage and allow downloaded chapter cleanup.
+[x] Download chapter pages into app-private Manga/chapter folders.
+[x] Enforce HTTPS, per-page and per-chapter size limits, temporary-file cleanup,
+    and a completed-chapter manifest.
+[x] Open completed offline chapters without fetching their pages from a source.
+[x] Show offline Manga storage usage in Downloads.
+[ ] Add pause/resume/cancel, retry controls, and individual downloaded-chapter
+    cleanup UI.
 
 Phase 2 exit criteria:
-- A manga can be searched, opened, and its chapters listed from an installed
-  extension.
-- A chapter can be read using supported reading modes.
-- Reading progress restores correctly.
-- Downloaded chapters open without a network connection.
+- The Manga UI and Reader are implemented, but the phase is not complete until a
+  trusted installed Manga extension registers through the compatible host runtime.
+- A live Manga can be searched, opened, and have its chapters listed.
+- A chapter can be read with the supported modes and restore its position.
+- An offline chapter can be opened with network access disabled.
+- Source/API compatibility, image headers, and real-device tests pass.
+
+IMPORTANT RUNTIME BOUNDARY
+The current Yuzono/Keiyoushi extension source format uses the newer KeiSource
+API family (libVersion 1.6). The host-side Manga contract and registry in
+KirinBok are only the app-facing adapter boundary; they are not a class loader
+and they do not execute third-party APKs. Implement the real, compatible host
+runtime and network bindings before checking the live-source exit criteria.
+Do not copy Mihon's AGPL application implementation into KirinBok as a shortcut;
+review the licences of any source API/runtime dependency before integrating it.
 
 PHASE 3 — ANIME BROWSING AND VIDEO PLAYER
 -----------------------------------------

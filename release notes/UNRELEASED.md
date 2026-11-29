@@ -31,3 +31,23 @@ These notes track roadmap work in progress. They are not a published release and
 - GitHub Actions **KirinBok Unit Tests** completed successfully on Phase 1 commit `a198e387` using `:app:testDebugUnitTest`. This included the new compatibility, runtime-gate, and shared-progress tests.
 - GitHub Actions **KirinBok File Tracker** completed successfully and regenerated the root changelog.
 - No APK build, APK artifact, or GitHub Release was created.
+
+
+## Phase 2 — Manga browsing and reader (in progress)
+
+- Added a separate Manga source contract and registry. Registration requires an installed Manga extension that passes the Phase 1 media-kind, compatibility, disabled-state, and signing-trust gate.
+- Added Manga search, source selection, language filtering, Popular/Latest surfaces, manga details, chapter lists, chapter sorting, and read/unread controls.
+- Added a dedicated Manga Reader screen with vertical continuous and horizontal paged modes, LTR/RTL order, single/double-page layout, page progress, restore-last-page, zoom, fit modes, and failed-image retry.
+- Added persistent per-chapter reading state and reader preferences.
+- Added private offline Manga chapter storage with HTTPS-only page downloads, a 500-page limit, 64 MiB per-page limit, 512 MiB per-chapter limit, hashed path segments, temporary-file cleanup, and a manifest so completed chapters can be opened offline.
+- Added the offline Manga storage usage indicator in Downloads and source-registry/reader/offline-path unit tests.
+- Added Coil 3 Compose/network dependencies for Manga covers and page images.
+
+### Phase 2 runtime limitation
+
+The Manga screen is wired to the new gated registry, but the registry is empty until a compatible host source runtime registers real sources. Current Yuzono/Keiyoushi extensions use the KeiSource API with libVersion 1.6. KirinBok does not yet include that host runtime/network implementation, and no third-party source class is executed by the new UI. Therefore live source discovery, real authenticated page-header handling, and on-device offline smoke tests remain pending.
+
+## Verification
+
+- Phase 2 CI test results will be recorded after the new unit-test run.
+- No APK build, APK artifact, or GitHub Release is being produced for this roadmap phase.

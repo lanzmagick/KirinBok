@@ -22,12 +22,21 @@ KirinBok is one Android Gradle app, separated into responsibility-based Kotlin p
 - `MangaRepositoryAdapter` independently decodes the Mihon-style protobuf index and its JSON variant.
 - `ExtensionRepositoryManager` persists repository settings, enabled state, refresh time, errors, and the count of cached catalogue entries.
 - Successful catalogue snapshots are saved to app-private files. A failed refresh records the error without replacing the last good cache.
-- `AnimeSourceContract` and `MangaSourceContract` are separate media-specific contracts.
+- `AnimeSourceContract` and `MangaSourceContract` are separate media-specific host contracts.
 - `ExtensionCompatibilityPolicy` checks package feature flags, source-class metadata, and supported source-library versions before a runtime can accept an extension.
 - `InstalledExtensionInventory` detects separately installed packages, disabled state, trusted signer matches, and newer versions in the matching repository catalogue.
 - Updates are downloaded and re-verified through the existing trusted-repository path before Android PackageInstaller receives them. Uninstall remains an explicit Android system confirmation.
-- Phase 1 does not instantiate third-party classes. Actual source loading is reserved for the Anime and Manga runtimes in Phases 2 and 3; installed packages are not automatically executable.
+- Phase 1 does not instantiate third-party classes. Phase 2 adds `MangaSourceRegistry`, which accepts only Manga sources after the Phase 1 runtime gate, but it is still an app-facing interface and is not a KeiSource APK class loader.
+- The current Yuzono/Keiyoushi Manga extensions use the libVersion 1.6 KeiSource family. KirinBok must add a compatible host runtime/network bridge before installed Manga APKs can register real sources. Do not bundle extension APKs, and do not bypass signing, media-kind, disabled-state, or compatibility checks.
 
+
+## Manga feature and offline reader
+
+- `feature/manga` provides search, source/language selection, details, chapter lists, chapter ordering, read/unread state, Library handoff, and offline download queue controls.
+- `MangaReadingStore` persists per-chapter read state and last page; `MangaReaderPreferencesStore` persists vertical/paged, LTR/RTL, fit mode, and double-page settings.
+- `engine/reader/MangaReaderLogic` owns page clamping, progress, spread sizing, and direction rules. `feature/manga/reader` is independent from the Anime player.
+- `MangaOfflineStore` saves complete chapters beneath app-private `filesDir/offline/manga`, using hashed manga/chapter path segments, HTTPS requests, bounded page/chapter sizes, temp-file replacement, and a completed manifest. Completed chapters can be opened from local file URIs without a source request.
+- Page requests from a live extension may require source cookies or custom headers. The future KeiSource host/network bridge must supply those through the image loader before we consider broad source compatibility complete.
 
 ## Shared data, separate engines
 
