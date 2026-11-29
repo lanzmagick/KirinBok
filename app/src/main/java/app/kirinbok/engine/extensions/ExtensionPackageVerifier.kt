@@ -26,14 +26,22 @@ object ExtensionPackageVerifier {
         context: Context,
         apkFile: File,
         extension: ExtensionCatalogEntry,
+        publishedSigningKeyFingerprint: String?,
         trustedSigningKeyFingerprint: String?,
     ): VerifiedExtensionPackage {
         require(apkFile.isFile && apkFile.length() in 1..MAX_APK_BYTES) {
             "Extension APK is missing, empty, or larger than the 128 MiB safety limit."
         }
 
+        val publishedKey = ExtensionSigningFingerprint.normalize(publishedSigningKeyFingerprint)
+            ?: throw SecurityException("Repository does not publish a valid signing fingerprint.")
         val expectedTrustedKey = ExtensionSigningFingerprint.normalize(trustedSigningKeyFingerprint)
             ?: throw SecurityException("Trust this repository's signing key before installing extensions.")
+        if (publishedKey != expectedTrustedKey) {
+            throw SecurityException(
+                "Repository signing key changed or is not trusted. Review the new fingerprint before installation.",
+            )
+        }
 
         val packageInfo = readPackageInfo(context.packageManager, apkFile)
             ?: throw SecurityException("Android could not read the extension APK package metadata.")

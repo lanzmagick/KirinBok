@@ -14,7 +14,8 @@ These notes track roadmap work in progress. They are not a published release and
 
 ## Still pending in Phase 1
 
-- Extension APK package metadata and signing-fingerprint verification.
-- Explicit installation/update consent and uninstall handling.
+- Bounded APK downloads to app-private storage and temporary-file cleanup.
+- Android installer consent and explicit install/update handoff.
+- Extension uninstall handling.
 - Safe source implementation loading and compatibility checks.
 - Full app folder separation and broader integration tests.

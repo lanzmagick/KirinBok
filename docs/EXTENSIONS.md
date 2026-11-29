@@ -34,8 +34,10 @@ Implemented catalogue components:
 - `MangaRepositoryAdapter`: decodes the Mihon Manga protobuf index and JSON representation.
 - `ExtensionRepositoryManager`: adds, edits, enables, disables, removes, and refreshes repositories.
 - Catalogue entries are cached in app-private storage. A failed refresh leaves the previous successful catalogue intact.
-- The Extensions screen provides Anime/Manga sections, search, language filtering, refresh status, cached entry details, and the published repository signing-key fingerprint.
-- Anime signing metadata is read from repo.json (with index.json fallback); Manga signing metadata comes from the Mihon store index. A missing fingerprint is an installation blocker, not an implicit trust decision.
+- The Extensions screen provides Anime/Manga sections, search, language filtering, refresh status, cached entry details, and signing-key trust controls.
+- Anime signing metadata is read from repo.json (with index.json fallback); Manga signing metadata comes from the Mihon store index.
+- Published fingerprints are not trusted automatically. The user must explicitly pin or revoke a fingerprint; a changed repository key blocks verification until reviewed again.
+- ExtensionPackageVerifier validates the APK package ID, version name/code, and signer certificate before any Android installer handoff.
 
 ## Transport and input validation
 
@@ -50,11 +52,11 @@ Implemented catalogue components:
 
 - No extension APK or extension source file is embedded in KirinBok.
 - Repository addresses are defaults, not a guarantee that upstream sources remain available.
-- Before installation is implemented, KirinBok must verify package identity and the signing fingerprint published by the repository.
-- Installation and updates must use Android's user-consent flow and explicit user action.
+- APK metadata and signing fingerprints are verified before any installer handoff. The verifier requires the published fingerprint to match the user's explicitly pinned key.
+- Installation and updates must still use Android's user-consent flow and explicit user action; that handoff is not implemented yet.
 - Third-party extension code must not be loaded before package compatibility and signing checks.
 - Mihon warns that third-party repositories/extensions can have broad access to the app; see its [extension safety guidance](https://mihon.app/docs/faq/browse/extensions).
 
 ## Current status
 
-Repository management and catalogue parsing are implemented as the Phase 1 foundation. APK download/install, signing-key trust, extension update/uninstall handling, and dynamic source loading remain pending Phase 1.3–1.4.
+Repository management, catalogue parsing, explicit signing-key pinning, and local APK archive verification are implemented as the Phase 1 foundation. APK download, Android installer consent, extension update/uninstall handling, and dynamic source loading remain pending Phase 1.3–1.4.

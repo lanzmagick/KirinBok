@@ -4,6 +4,7 @@ import app.kirinbok.data.extensions.ExtensionRepositoryManager
 import app.kirinbok.engine.extensions.ExtensionCatalogEntry
 import app.kirinbok.engine.extensions.ExtensionKind
 import app.kirinbok.engine.extensions.ExtensionRepositorySetting
+import app.kirinbok.engine.extensions.ExtensionSigningFingerprint
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.launch
@@ -322,13 +323,19 @@ private fun RepositoryCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            val hasPublishedKey = !repository.signingKeyFingerprint.isNullOrBlank()
-            val isKeyTrusted = hasPublishedKey &&
-                repository.signingKeyFingerprint == repository.trustedSigningKeyFingerprint
+            val publishedFingerprint =
+                ExtensionSigningFingerprint.normalize(repository.signingKeyFingerprint)
+            val trustedFingerprint =
+                ExtensionSigningFingerprint.normalize(repository.trustedSigningKeyFingerprint)
+            val hasPublishedKey = publishedFingerprint != null
+            val isKeyTrusted = hasPublishedKey && publishedFingerprint == trustedFingerprint
             val keyStatus = when {
-                !hasPublishedKey -> "Signing key unavailable — extension installation is blocked."
-                isKeyTrusted -> "Signing key trusted: " + repository.signingKeyFingerprint
-                repository.trustedSigningKeyFingerprint.isNullOrBlank() ->
+                repository.signingKeyFingerprint.isNullOrBlank() ->
+                    "Signing key unavailable — extension installation is blocked."
+                !hasPublishedKey ->
+                    "Repository signing fingerprint is malformed — installation is blocked."
+                isKeyTrusted -> "Signing key trusted: " + publishedFingerprint
+                trustedFingerprint == null ->
                     "Signing key not trusted yet — review it before installing extensions."
                 else -> "Signing key changed since it was trusted — installation is blocked."
             }

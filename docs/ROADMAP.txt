@@ -126,8 +126,11 @@ Status: IN PROGRESS — repository/catalogue foundation landed; package installa
 1.3 Extension package handling
 [x] Read and retain the repository's published signing-key fingerprint for Anime
     (repo.json/index.json) and Manga (Mihon index.pb) repositories.
-[ ] Inspect downloaded APK package metadata and verify its signer against the
-    retained repository fingerprint before installation.
+[x] Let the user explicitly pin or revoke the signing key; a changed published
+    key blocks verification until the user reviews it again.
+[x] Add APK archive verification for package ID, version name/code, and signer
+    against both the published and user-pinned repository fingerprints.
+[ ] Download extension APKs into app-private storage with bounded size and cleanup.
 [ ] Ask the user before installing or updating an extension.
 [ ] Use Android's supported package installation/consent flow.
 [ ] Add extension update, uninstall, disabled, incompatible, and failed states.
