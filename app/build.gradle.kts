@@ -77,18 +77,6 @@ android {
         }
     }
 
-    androidComponents {
-        onVariants { variant ->
-            variant.outputs.forEach { output ->
-                val abi = output.filters.find {
-                    it.filterType ==
-                        com.android.build.api.variant.FilterConfiguration.FilterType.ABI
-                }?.identifier ?: "universal"
-                output.outputFileName.set("KirinBok-${appVersionName}-${abi}.apk")
-            }
-        }
-    }
-
     buildTypes {
         getByName("release") {
             if (hasReleaseSigning) {
