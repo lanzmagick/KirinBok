@@ -32,7 +32,6 @@ class MangaRepositoryAdapter {
                 withContext(Dispatchers.Default) { decodeExtensionList(listBytes).extensions }
             }
             index.extensionList != null -> index.extensionList.extensions
-            index.legacyExtensions.isNotEmpty() -> index.legacyExtensions
             else -> emptyList()
         }
         if (records.isEmpty()) throw IllegalArgumentException("Manga index contains no extension entries.")
@@ -95,7 +94,6 @@ internal data class MangaRepositoryIndex(
     @ProtoNumber(2) val badgeLabel: String = "",
     @ProtoNumber(3) val signingKey: String = "",
     @ProtoNumber(4) val contact: MangaRepositoryContact = MangaRepositoryContact(),
-    @ProtoNumber(5) val legacyExtensions: List<MangaExtensionRecord> = emptyList(),
     @ProtoNumber(101) val extensionList: MangaExtensionList? = null,
     @ProtoNumber(102) val extensionListUrl: String? = null,
 )
