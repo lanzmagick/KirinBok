@@ -1,0 +1,62 @@
+name: KirinBok Unit Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "builtsrc/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle/**"
+      - ".github/workflows/test.yml"
+  pull_request:
+    paths:
+      - "app/**"
+      - "builtsrc/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle/**"
+      - ".github/workflows/test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kirinbok-unit-tests
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: Android Debug Unit Tests (no APK release)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: temurin
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: |
+            platform-tools
+            platforms;android-36
+            build-tools;36.0.0
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission
+        run: chmod +x gradlew
+
+      - name: Run unit tests only
+        run: ./gradlew :app:testDebugUnitTest --stacktrace --no-daemon --no-configuration-cache
