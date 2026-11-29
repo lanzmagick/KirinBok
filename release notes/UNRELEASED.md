@@ -81,3 +81,5 @@ The Manga screen is wired to the new gated registry, but the registry is empty u
 - Confirmed the Keiyoushi Runtime project is an optional shared-module extension for selected sources, not the general Manga host class loader.
 - Identified the remaining host requirements: real Mihon source API and network implementation, matching dependency/DI baseline, trusted class loading, FilterList mapping, and live device verification.
 - Added docs/MANGA_RUNTIME.md to preserve the findings and implementation sequence. No third-party extension source class has been enabled or executed by this work.
+
+- Marked tablet-specific layout and gesture verification as pending; current pinch/double-tap and double-page controls exist but have not been validated on a tablet device.

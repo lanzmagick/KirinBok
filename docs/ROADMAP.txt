@@ -205,7 +205,8 @@ criteria; installed extension APKs are not yet executed by KirinBok.
 [x] Add zoom controls and fit-width, fit-height, and fit-screen modes.
 [x] Add failed-image retry and explicit previous/next-page navigation.
 [x] Add cross-chapter next/previous navigation and automatic page preloading.
-[x] Add brightness/orientation/full-screen options and tablet-specific gestures.
+[x] Add brightness/orientation/full-screen options and double-tap/pinch zoom.
+[ ] Validate tablet layouts and add tablet-specific navigation/gesture refinements.
 [x] Pass per-page source headers through the Manga reader image loader and its
     preloader, with cache keys separated by header set.
 [ ] Validate live authenticated page requests against installed sources through
