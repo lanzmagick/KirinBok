@@ -1,4 +1,4 @@
-package app.kirinbok.ui.screens
+package app.kirinbok.feature.manga
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

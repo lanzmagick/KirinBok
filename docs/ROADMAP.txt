@@ -103,10 +103,11 @@ PHASE 1 — APP ARCHITECTURE AND EXTENSION MANAGER
 Status: IN PROGRESS — repository/catalogue foundation landed; package installation and runtime loading remain pending.
 
 1.1 App structure
-[x] Introduce dedicated feature/extensions, engine/extensions/anime,
-    engine/extensions/manga, and data/extensions responsibilities.
-[ ] Finish moving the remaining Home, Anime, Manga, Library, Downloads,
-    Settings, Player, Reader, and shared/core code into their target folders.
+[x] Separate Home, Anime, Manga, Library, and Extensions into feature folders.
+[x] Introduce engine/extensions/anime, engine/extensions/manga, and
+    data/extensions responsibilities.
+[ ] Move Downloads and Settings into their feature folders and establish the
+    Player, Reader, and shared/core utility boundaries.
 [x] Keep the common navigation shell shared.
 [x] Keep Anime and Manga catalogue models/adapters and source contracts separate.
 [x] Persist extension repository settings and catalogue snapshots.

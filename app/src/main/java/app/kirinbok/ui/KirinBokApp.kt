@@ -27,11 +27,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import app.kirinbok.ui.screens.AnimeScreen
+import app.kirinbok.feature.anime.AnimeScreen
 import app.kirinbok.feature.extensions.ExtensionsScreen
-import app.kirinbok.ui.screens.HomeScreen
-import app.kirinbok.ui.screens.LibraryScreen
-import app.kirinbok.ui.screens.MangaScreen
+import app.kirinbok.feature.home.HomeScreen
+import app.kirinbok.feature.library.LibraryScreen
+import app.kirinbok.feature.manga.MangaScreen
 
 private enum class MainTab(
     val title: String,

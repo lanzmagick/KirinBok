@@ -16,7 +16,7 @@ KirinBok is a single Android application with two independent content domains.
 
 The first scaffold currently places the UI shell in the app module. These boundaries are the target as the project grows; they are not all implemented modules yet.
 
-The first scaffold still places the main navigation shell and placeholder Anime/Manga/Library screens in the app module. Phase 1 has now introduced dedicated code boundaries for `feature/extensions`, `engine/extensions/anime`, `engine/extensions/manga`, and `data/extensions`. The repository manager is backed by app-private settings and per-repository catalogue cache files. Other feature/engine areas remain staged for later roadmap work.
+The main navigation shell remains in `app/ui`. Home, Anime, Manga, Library, and Extensions screens now live in their own `feature/*` packages. Phase 1 also introduced `engine/extensions/anime`, `engine/extensions/manga`, and `data/extensions`. The repository manager is backed by app-private settings and per-repository catalogue cache files. Downloads, Settings, Player, and Reader areas remain staged for later roadmap work.
 
 ## Extension catalogue flow
 
