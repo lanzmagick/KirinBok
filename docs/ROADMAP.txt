@@ -229,16 +229,25 @@ Phase 2 exit criteria:
 - Source/API compatibility, image headers, and real-device tests pass.
 
 IMPORTANT RUNTIME BOUNDARY
-The current Yuzono/Keiyoushi extension source format uses the newer KeiSource
-API family (libVersion 1.6). The host-side Manga contract and registry in
-KirinBok are only the app-facing adapter boundary; they are not a class loader
-and they do not execute third-party APKs. Category/status filter groups can be
-persisted per source and passed into the contract, but their mapping to Mihon
-FilterList remains pending with the real host runtime. Implement the real, compatible host
-runtime and network bindings before checking the live-source exit criteria.
-Do not copy or port Mihon/Keiyoushi runtime components as a shortcut. Review the
-upstream licence, dependency graph, and binary/API compatibility before
-integrating a host runtime; preserve all required copyright and licence notices.
+The current Yuzono/Keiyoushi extension source format targets KeiSource
+libVersion 1.6. The app-facing Manga contract and registry are not a class loader
+and do not execute installed extension APKs. Category/status filter groups and
+per-source preferences are implemented in KirinBok, but live Mihon FilterList
+mapping remains pending.
+
+Do not add the Keiyoushi Runtime extension as if it were the general source
+loader: it provides optional shared modules for selected extensions. Likewise,
+the Keiyoushi extensions-lib 1.6 artifact is a compile-time compatibility API
+with stub implementations for host services such as NetworkHelper; it is not
+the real host network layer. The extension build packages Keiyoushi core code
+while relying on the host for compile-only API/dependency classes. KirinBok must
+supply a compatible Mihon source API, real network helpers/interceptors,
+dependency and Injekt initialization, a trusted isolated loader, and a complete
+source-to-Manga contract adapter before executing those classes.
+
+See [docs/MANGA_RUNTIME.md](MANGA_RUNTIME.md) for the source/build investigation,
+host requirements, reference links, and implementation sequence. Preserve the
+upstream licence and copyright notices for any host code reused.
 
 PHASE 3 — ANIME BROWSING AND VIDEO PLAYER
 -----------------------------------------

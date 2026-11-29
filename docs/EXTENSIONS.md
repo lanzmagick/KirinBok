@@ -82,3 +82,10 @@ The remaining Phase 2 blocker is still the actual KeiSource/Mihon libVersion 1.6
 The app-facing Manga source contract now exposes optional category/status/other filter groups and filtered search, popular, and latest methods. Filter values are persisted per source, so choosing a different Manga source does not overwrite another source's preferences. The UI only renders groups supplied by the active source adapter and sanitizes stored selections if an upstream source changes its available options.
 
 This does not yet provide live Keiyoushi filter values: the runtime adapter must translate Mihon FilterList objects into these app-facing models once the compatible KeiSource host runtime is integrated.
+
+
+## KeiSource host runtime research
+
+Current Yuzono/Keiyoushi Manga extensions target KeiSource libVersion 1.6. Their extensions-lib dependency is a compile-time API, not a complete runtime implementation. The extension build expects the host to supply the corresponding Mihon source API and network/dependency classes. The separate Keiyoushi Runtime APK provides optional shared modules for particular extensions; it is not the generic source loader.
+
+KirinBok must not execute these APKs through a generic class loader until a matching source API, host network helpers, dependency baseline, source adapter and trust checks are implemented. The technical investigation and integration sequence are documented in [MANGA_RUNTIME.md](MANGA_RUNTIME.md).

@@ -53,4 +53,4 @@ APK builds remain paused while roadmap implementation and real-device acceptance
 
 > Recent commit history is generated automatically in **[CHANGELOG.md](CHANGELOG.md)**.
 
-See [docs/ROADMAP.txt](docs/ROADMAP.txt), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/EXTENSIONS.md](docs/EXTENSIONS.md) for the project plan and technical direction.
+See [docs/ROADMAP.txt](docs/ROADMAP.txt), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/EXTENSIONS.md](docs/EXTENSIONS.md), and [docs/MANGA_RUNTIME.md](docs/MANGA_RUNTIME.md) for the project plan and technical direction.

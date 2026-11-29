@@ -73,3 +73,11 @@ The Manga screen is wired to the new gated registry, but the registry is empty u
 - Added source-filter UI chips and routed selected values through filtered search, Popular, and Latest contract methods.
 - Added unit tests for multi-select, single-select, saved-value cleanup, and duplicate option validation.
 - Live filter discovery and Mihon FilterList mapping remain pending until the KeiSource host runtime is integrated.
+
+
+## Phase 2 — KeiSource host runtime investigation
+
+- Reviewed the current Keiyoushi libVersion 1.6 extension build, compile-only API, shared core packaging and generated source entry point.
+- Confirmed the Keiyoushi Runtime project is an optional shared-module extension for selected sources, not the general Manga host class loader.
+- Identified the remaining host requirements: real Mihon source API and network implementation, matching dependency/DI baseline, trusted class loading, FilterList mapping, and live device verification.
+- Added docs/MANGA_RUNTIME.md to preserve the findings and implementation sequence. No third-party extension source class has been enabled or executed by this work.
