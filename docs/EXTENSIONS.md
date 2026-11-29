@@ -40,6 +40,7 @@ Implemented catalogue components:
 
 - Repository and APK/resource URLs must use HTTPS.
 - Index downloads are limited to 16 MiB.
+- Gzip-compressed Mihon protobuf indexes and extension-list payloads are decompressed before parsing.
 - Duplicate repositories within the same content section are rejected.
 - Malformed indexes and network failures are shown against their repository.
 - Cached catalogue data is metadata only; no extension package is downloaded or executed by this phase.

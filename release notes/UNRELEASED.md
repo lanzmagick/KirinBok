@@ -4,7 +4,7 @@ These notes track roadmap work in progress. They are not a published release and
 
 ## Phase 1 — Extension repository foundation
 
-- Added separate Anime JSON and Manga Mihon protobuf/JSON catalogue adapters.
+- Added separate Anime JSON and Manga Mihon protobuf/JSON catalogue adapters, including gzip-compressed Mihon indexes.
 - Added distinct Anime and Manga source contracts.
 - Added repository add/edit/enable/disable/remove/refresh controls.
 - Added HTTPS URL validation, duplicate checks, bounded index downloads, and refresh error handling.
