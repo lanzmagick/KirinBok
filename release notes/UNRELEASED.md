@@ -28,4 +28,6 @@ These notes track roadmap work in progress. They are not a published release and
 
 ## Verification
 
-- GitHub Actions **KirinBok Unit Tests** completed successfully for the Phase 1 PackageInstaller/session and result-state changes using `:app:testDebugUnitTest` only. No APK was assembled or released.
+- GitHub Actions **KirinBok Unit Tests** completed successfully on Phase 1 commit `a198e387` using `:app:testDebugUnitTest`. This included the new compatibility, runtime-gate, and shared-progress tests.
+- GitHub Actions **KirinBok File Tracker** completed successfully and regenerated the root changelog.
+- No APK build, APK artifact, or GitHub Release was created.

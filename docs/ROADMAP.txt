@@ -152,7 +152,7 @@ matching full Anime or Manga API when that media runtime is integrated.
     unit tests.
 Device-level live repository refresh/install/update/uninstall smoke tests are
 scheduled with Phase 6 release acceptance; Phase 1 does not build an APK.
-[x] Add a unit-test-only GitHub Actions workflow; latest `:app:testDebugUnitTest` run passed after the Phase 1 installer changes.
+[x] Add a unit-test-only GitHub Actions workflow; the full Phase 1 `:app:testDebugUnitTest` run passed on commit `a198e387`.
 
 Phase 1 exit criteria:
 - Both repository formats have separate adapters and a cached catalogue manager.
