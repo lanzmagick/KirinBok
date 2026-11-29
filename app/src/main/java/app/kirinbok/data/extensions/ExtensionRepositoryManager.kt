@@ -90,6 +90,7 @@ class ExtensionRepositoryManager(context: Context) {
                         lastRefreshedAt = if (sourceChanged) null else repository.lastRefreshedAt,
                         lastError = null,
                         cachedCount = if (sourceChanged) 0 else repository.cachedCount,
+                        signingKeyFingerprint = if (sourceChanged) null else repository.signingKeyFingerprint,
                     )
                 }
             }
