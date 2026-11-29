@@ -34,4 +34,10 @@ Not yet included: live source browsing, extension package installation/loading, 
 
 APK builds are paused while the roadmap and core features are being implemented. When the app is release-ready, the signed APK will be published as an asset attached to a GitHub Release. GitHub Actions Artifacts will not be used as the APK download location.
 
+## 📋 Auto Changelog
+
+[![File Tracker](https://github.com/lanzmagick/KirinBok/actions/workflows/changelog.yml/badge.svg?branch=main)](https://github.com/lanzmagick/KirinBok/actions/workflows/changelog.yml)
+
+> Recent commit history is generated automatically in **[CHANGELOG.md](CHANGELOG.md)**.
+
 See [docs/ROADMAP.txt](docs/ROADMAP.txt), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/EXTENSIONS.md](docs/EXTENSIONS.md) for the project plan and technical direction.

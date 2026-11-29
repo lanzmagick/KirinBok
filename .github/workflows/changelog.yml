@@ -1,0 +1,62 @@
+name: KirinBok File Tracker
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "CHANGELOG.md"
+      - "README.md"
+      - ".github/workflows/changelog.yml"
+      - ".github/scripts/generate_changelog.py"
+  workflow_dispatch:
+
+concurrency:
+  group: kirinbok-changelog-tracker
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update-changelog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate changelog and push
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config --local user.email "action@github.com"
+          git config --local user.name "Kirin-Bot"
+
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+
+            python3 .github/scripts/generate_changelog.py
+
+            git add CHANGELOG.md
+            if git diff --cached --quiet; then
+              echo "CHANGELOG.md is already up to date."
+              exit 0
+            fi
+
+            git commit -m "KirinBok Tracker: update changelog [skip ci]"
+
+            if git push origin HEAD:main; then
+              echo "KirinBok CHANGELOG.md updated successfully."
+              exit 0
+            fi
+
+            echo "::warning::Tracker push attempt $attempt failed; retrying from latest main."
+          done
+
+          echo "::error::Could not push the generated changelog after three attempts."
+          exit 1

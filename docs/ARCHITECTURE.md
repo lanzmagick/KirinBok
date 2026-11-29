@@ -33,3 +33,9 @@ Use Material 3 and a clean, content-first layout. Borrow interaction patterns ra
 - Use Android's package installation consent flow where required.
 - Keep progress writes resilient to process death.
 - Do not make the home screen depend on one source being online.
+
+## Changelog automation
+
+The root `CHANGELOG.md` is generated from Git history by the **KirinBok File Tracker** workflow. It records recent commits, authors, timestamps in Asia/Kuala_Lumpur, commit links, and changed-file statuses. README and generated tracker files are excluded from history entries to prevent self-generated commits from cluttering the changelog.
+
+The tracker only updates changelog documentation. It does not compile or publish APKs.
