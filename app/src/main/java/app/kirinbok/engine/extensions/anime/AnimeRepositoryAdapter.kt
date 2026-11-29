@@ -1,6 +1,7 @@
 package app.kirinbok.engine.extensions.anime
 
 import app.kirinbok.engine.extensions.AnimeExtension
+import app.kirinbok.engine.extensions.ExtensionSigningFingerprint
 import app.kirinbok.engine.extensions.http.ExtensionHttpClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -28,20 +29,16 @@ class AnimeRepositoryAdapter {
         }.getOrNull() as? JsonObject
 
         val meta = repoMetadata?.get("meta") as? JsonObject
-        val legacyFingerprint = meta?.string("signingKeyFingerprint")?.normalizedFingerprint()
+        val legacyFingerprint = meta?.string("signingKeyFingerprint")?.let(ExtensionSigningFingerprint::normalize)
         if (legacyFingerprint != null) return legacyFingerprint
 
         val modernIndex = runCatching {
             val modernIndexUrl = ExtensionHttpClient.resolveUrl(indexUrl, "index.json")
             json.parseToJsonElement(ExtensionHttpClient.getBytes(modernIndexUrl).toString(Charsets.UTF_8))
         }.getOrNull() as? JsonObject
-        return modernIndex?.string("signingKey")?.normalizedFingerprint()
+        return modernIndex?.string("signingKey")?.let(ExtensionSigningFingerprint::normalize)
     }
 
-    private fun String.normalizedFingerprint(): String? {
-        val normalized = filterNot { it == ':' || it.isWhitespace() }.lowercase()
-        return normalized.takeIf { it.length == 64 && it.all { char -> char in '0'..'9' || char in 'a'..'f' } }
-    }
 
     internal fun parse(bytes: ByteArray, indexUrl: String): List<AnimeExtension> {
         ExtensionHttpClient.requireHttpsUrl(indexUrl)

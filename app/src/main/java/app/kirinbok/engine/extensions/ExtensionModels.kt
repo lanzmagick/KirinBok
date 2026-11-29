@@ -17,6 +17,7 @@ data class ExtensionRepositorySetting(
     val lastError: String? = null,
     val cachedCount: Int = 0,
     val signingKeyFingerprint: String? = null,
+    val trustedSigningKeyFingerprint: String? = null,
 )
 
 /** Shared display/cache model. Anime and Manga domain adapters remain separate. */

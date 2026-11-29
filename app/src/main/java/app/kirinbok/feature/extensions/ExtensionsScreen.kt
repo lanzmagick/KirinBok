@@ -65,6 +65,8 @@ fun ExtensionsScreen() {
     var editingRepository by remember { mutableStateOf<ExtensionRepositorySetting?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<ExtensionRepositorySetting?>(null) }
+    var pendingTrustKey by remember { mutableStateOf<ExtensionRepositorySetting?>(null) }
+    var pendingRevokeKey by remember { mutableStateOf<ExtensionRepositorySetting?>(null) }
     var refreshingId by remember { mutableStateOf<String?>(null) }
     val expanded = remember { mutableStateMapOf<String, Boolean>() }
     val catalogues = remember { mutableStateMapOf<String, List<ExtensionCatalogEntry>>() }
@@ -184,6 +186,8 @@ fun ExtensionsScreen() {
                     showEditor = true
                 },
                 onDelete = { pendingDelete = repository },
+                onTrustSigningKey = { pendingTrustKey = repository },
+                onRevokeSigningKey = { pendingRevokeKey = repository },
             )
         }
     }
@@ -198,6 +202,54 @@ fun ExtensionsScreen() {
                 selectedKind = kind
                 showEditor = false
                 reload()
+            },
+        )
+    }
+
+    pendingTrustKey?.let { repository ->
+        val fingerprint = repository.signingKeyFingerprint
+        AlertDialog(
+            onDismissRequest = { pendingTrustKey = null },
+            title = { Text("Trust repository signing key?") },
+            text = {
+                Text(
+                    "Trust " + repository.name + " with SHA-256 fingerprint " +
+                        (fingerprint ?: "unavailable") +
+                        "? KirinBok will only accept extension APKs signed by this key. " +
+                        "If the repository publishes a different key later, installation will be blocked until you review it again.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    manager.trustSigningKey(repository.id)
+                    pendingTrustKey = null
+                    reload()
+                }, enabled = !fingerprint.isNullOrBlank()) {
+                    Text("Trust key")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingTrustKey = null }) { Text("Cancel") }
+            },
+        )
+    }
+
+    pendingRevokeKey?.let { repository ->
+        AlertDialog(
+            onDismissRequest = { pendingRevokeKey = null },
+            title = { Text("Revoke signing-key trust?") },
+            text = {
+                Text("KirinBok will block extension APK installation from " + repository.name + " until you trust a key again.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    manager.revokeSigningKeyTrust(repository.id)
+                    pendingRevokeKey = null
+                    reload()
+                }) { Text("Revoke trust") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingRevokeKey = null }) { Text("Cancel") }
             },
         )
     }
@@ -232,6 +284,8 @@ private fun RepositoryCard(
     onRefresh: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onTrustSigningKey: () -> Unit,
+    onRevokeSigningKey: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -268,16 +322,31 @@ private fun RepositoryCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            val hasPublishedKey = !repository.signingKeyFingerprint.isNullOrBlank()
+            val isKeyTrusted = hasPublishedKey &&
+                repository.signingKeyFingerprint == repository.trustedSigningKeyFingerprint
+            val keyStatus = when {
+                !hasPublishedKey -> "Signing key unavailable — extension installation is blocked."
+                isKeyTrusted -> "Signing key trusted: " + repository.signingKeyFingerprint
+                repository.trustedSigningKeyFingerprint.isNullOrBlank() ->
+                    "Signing key not trusted yet — review it before installing extensions."
+                else -> "Signing key changed since it was trusted — installation is blocked."
+            }
             Text(
-                repository.signingKeyFingerprint?.let { "Signing key: " + it }
-                    ?: "Signing key fingerprint unavailable — installation will remain disabled.",
+                keyStatus,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (repository.signingKeyFingerprint.isNullOrBlank()) {
-                    MaterialTheme.colorScheme.error
-                } else {
+                color = if (isKeyTrusted) {
                     MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.error
                 },
             )
+            if (hasPublishedKey && !isKeyTrusted) {
+                TextButton(onClick = onTrustSigningKey) { Text("Review / trust signing key") }
+            }
+            if (isKeyTrusted) {
+                TextButton(onClick = onRevokeSigningKey) { Text("Revoke key trust") }
+            }
             Text(
                 repository.cachedCount.toString() + " extensions cached",
                 style = MaterialTheme.typography.labelMedium,

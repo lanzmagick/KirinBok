@@ -1,6 +1,7 @@
 package app.kirinbok.engine.extensions.manga
 
 import app.kirinbok.engine.extensions.MangaExtension
+import app.kirinbok.engine.extensions.ExtensionSigningFingerprint
 import app.kirinbok.engine.extensions.MangaSourceInfo
 import app.kirinbok.engine.extensions.http.ExtensionHttpClient
 import java.io.ByteArrayInputStream
@@ -57,12 +58,7 @@ class MangaRepositoryAdapter {
                 sources = extension.sources.map { source ->
                     MangaSourceInfo(source.id, source.name, source.language, source.homeUrl)
                 },
-                signingKeyFingerprint = index.signingKey
-                    .filterNot { it == ':' || it.isWhitespace() }
-                    .lowercase()
-                    .takeIf { value ->
-                        value.length == 64 && value.all { char -> char in '0'..'9' || char in 'a'..'f' }
-                    },
+                signingKeyFingerprint = ExtensionSigningFingerprint.normalize(index.signingKey),
             )
         }.groupBy { it.packageName }
             .values.map { group -> group.maxBy { it.versionCode } }

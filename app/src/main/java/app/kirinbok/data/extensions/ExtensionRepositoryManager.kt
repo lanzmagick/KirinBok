@@ -4,6 +4,7 @@ import android.content.Context
 import app.kirinbok.engine.extensions.ExtensionCatalogEntry
 import app.kirinbok.engine.extensions.ExtensionKind
 import app.kirinbok.engine.extensions.ExtensionRepositorySetting
+import app.kirinbok.engine.extensions.ExtensionSigningFingerprint
 import app.kirinbok.engine.extensions.anime.AnimeRepositoryAdapter
 import app.kirinbok.engine.extensions.http.ExtensionHttpClient
 import app.kirinbok.engine.extensions.manga.MangaRepositoryAdapter
@@ -91,11 +92,32 @@ class ExtensionRepositoryManager(context: Context) {
                         lastError = null,
                         cachedCount = if (sourceChanged) 0 else repository.cachedCount,
                         signingKeyFingerprint = if (sourceChanged) null else repository.signingKeyFingerprint,
+                        trustedSigningKeyFingerprint = if (sourceChanged) null else repository.trustedSigningKeyFingerprint,
                     )
                 }
             }
         }
         save(updated)
+    }
+
+    fun trustSigningKey(repositoryId: String) {
+        val repository = repositories().firstOrNull { it.id == repositoryId }
+            ?: throw IllegalArgumentException("Repository no longer exists.")
+        val published = ExtensionSigningFingerprint.normalize(repository.signingKeyFingerprint)
+            ?: throw IllegalArgumentException("This repository does not publish a valid signing fingerprint.")
+        save(repositories().map { item ->
+            if (item.id == repositoryId) {
+                item.copy(trustedSigningKeyFingerprint = published)
+            } else {
+                item
+            }
+        })
+    }
+
+    fun revokeSigningKeyTrust(repositoryId: String) {
+        save(repositories().map { item ->
+            if (item.id == repositoryId) item.copy(trustedSigningKeyFingerprint = null) else item
+        })
     }
 
     fun setEnabled(repositoryId: String, enabled: Boolean) {
