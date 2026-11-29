@@ -1,0 +1,262 @@
+name: KirinBok APK Release
+
+run-name: \${{ inputs.run_title != '' && format('{0} — {1}', inputs.release_channel == 'prerelease' && 'Pre-release' || 'Stable', inputs.run_title) || (inputs.release_channel == 'prerelease' && 'KirinBok Pre-release' || 'KirinBok Stable') }}
+
+on:
+  # Method 1: the repository owner runs this from Actions.
+  workflow_dispatch:
+    inputs:
+      release_channel:
+        description: Choose whether this build is a Stable or Pre-release.
+        required: true
+        default: prerelease
+        type: choice
+        options:
+          - stable
+          - prerelease
+      run_title:
+        description: Optional label for this run.
+        required: false
+        default: ""
+        type: string
+
+  # Method 2: ChatGPT starts a build by updating one of these trigger files.
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/triggers/release.trigger"
+      - ".github/triggers/prerelease.trigger"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kirinbok-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: temurin
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: |
+            platform-tools
+            platforms;android-36
+            build-tools;36.0.0
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission
+        run: chmod +x gradlew
+
+      - name: Resolve release channel and validate version
+        id: release_meta
+        shell: python
+        env:
+          INPUT_RELEASE_CHANNEL: \${{ inputs.release_channel }}
+        run: |
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          event_name = os.environ.get("GITHUB_EVENT_NAME", "")
+          channel = (os.environ.get("INPUT_RELEASE_CHANNEL") or "prerelease").strip().lower()
+
+          if event_name == "push":
+              changed = set(
+                  subprocess.check_output(
+                      [
+                          "git",
+                          "diff-tree",
+                          "--no-commit-id",
+                          "--name-only",
+                          "-r",
+                          os.environ["GITHUB_SHA"],
+                      ],
+                      text=True,
+                  ).splitlines()
+              )
+              stable_trigger = ".github/triggers/release.trigger" in changed
+              prerelease_trigger = ".github/triggers/prerelease.trigger" in changed
+
+              if stable_trigger and prerelease_trigger:
+                  raise SystemExit("Stable and Pre-release trigger files cannot be changed in the same push.")
+              if prerelease_trigger:
+                  channel = "prerelease"
+              elif stable_trigger:
+                  channel = "stable"
+              else:
+                  raise SystemExit("Push did not modify a KirinBok release trigger file.")
+
+          if channel not in {"stable", "prerelease"}:
+              raise SystemExit(f"Unsupported release channel: {channel}")
+
+          version_source = Path("builtsrc/version.kt").read_text(encoding="utf-8")
+          version_match = re.search(
+              r'^\s*const\s+val\s+NAME\s*=\s*"([0-9]+(?:\.[0-9]+){2,3})"\s*$',
+              version_source,
+              re.MULTILINE,
+          )
+          code_match = re.search(
+              r"^\s*const\s+val\s+CODE\s*=\s*(\d+)\s*$",
+              version_source,
+              re.MULTILINE,
+          )
+          if not version_match or not code_match:
+              raise SystemExit("Could not read NAME and CODE from builtsrc/version.kt.")
+
+          version = version_match.group(1)
+          version_code = int(code_match.group(1))
+          if version_code < 1:
+              raise SystemExit("KirinBok version CODE must be a positive integer.")
+
+          notes_path = Path("release notes") / f"{version}.md"
+          if not notes_path.is_file() or not notes_path.read_text(encoding="utf-8").strip():
+              raise SystemExit(
+                  f"Release notes are missing or empty: {notes_path}. "
+                  "Write release notes before updating version.kt and building."
+              )
+
+          notes = notes_path.read_text(encoding="utf-8")
+          if f"KirinBok {version}" not in notes:
+              raise SystemExit(
+                  f"{notes_path} must contain the heading text 'KirinBok {version}'."
+              )
+
+          prerelease = channel == "prerelease"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"channel={channel}\n")
+              output.write(f"version={version}\n")
+              output.write(f"version_code={version_code}\n")
+              output.write(f"prerelease={'true' if prerelease else 'false'}\n")
+              output.write(f"make_latest={'false' if prerelease else 'true'}\n")
+              output.write(f"notes_path={notes_path.as_posix()}\n")
+
+          print(f"KirinBok channel: {channel}")
+          print(f"KirinBok version: {version} (code {version_code})")
+          print(f"Release notes validated: {notes_path}")
+
+      - name: Prepare release signing
+        shell: bash
+        env:
+          KIRINBOK_KEYSTORE_BASE64: \${{ secrets.KIRINBOK_KEYSTORE_BASE64 }}
+          KIRINBOK_KEYSTORE_PASSWORD: \${{ secrets.KIRINBOK_KEYSTORE_PASSWORD }}
+          KIRINBOK_KEY_ALIAS: \${{ secrets.KIRINBOK_KEY_ALIAS }}
+          KIRINBOK_KEY_PASSWORD: \${{ secrets.KIRINBOK_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KIRINBOK_KEYSTORE_BASE64 KIRINBOK_KEYSTORE_PASSWORD KIRINBOK_KEY_ALIAS KIRINBOK_KEY_PASSWORD
+          do
+            if [[ -z "\${!name:-}" ]]; then
+              echo "::error::$name is missing from GitHub Actions secrets."
+              exit 1
+            fi
+          done
+
+          printf '%s' "$KIRINBOK_KEYSTORE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/kirinbok-release.jks"
+          chmod 600 "$GITHUB_WORKSPACE/kirinbok-release.jks"
+          printf 'keyAlias=%s\nkeyPassword=%s\nstoreFile=%s\nstorePassword=%s\n' \
+            "$KIRINBOK_KEY_ALIAS" \
+            "$KIRINBOK_KEY_PASSWORD" \
+            "$GITHUB_WORKSPACE/kirinbok-release.jks" \
+            "$KIRINBOK_KEYSTORE_PASSWORD" \
+            > "$GITHUB_WORKSPACE/keystore.properties"
+
+          keytool -list \
+            -keystore "$GITHUB_WORKSPACE/kirinbok-release.jks" \
+            -storepass "$KIRINBOK_KEYSTORE_PASSWORD" \
+            -alias "$KIRINBOK_KEY_ALIAS" >/dev/null
+
+      - name: Run unit tests and build Release APK
+        run: |
+          ./gradlew clean test assembleRelease \
+            --stacktrace --no-daemon --no-configuration-cache
+
+      - name: Verify APK and prepare Release assets
+        id: assets
+        shell: bash
+        env:
+          RELEASE_VERSION: \${{ steps.release_meta.outputs.version }}
+          RELEASE_VERSION_CODE: \${{ steps.release_meta.outputs.version_code }}
+        run: |
+          set -euo pipefail
+
+          APK="app/build/outputs/apk/release/app-release.apk"
+          [[ -f "$APK" ]] || {
+            echo "::error::Release APK was not generated at $APK"
+            exit 1
+          }
+
+          BUILD_TOOLS_VERSION="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          AAPT="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt"
+          APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner"
+          BADGING="$("$AAPT" dump badging "$APK")"
+
+          PACKAGE_ID="$(printf '%s\n' "$BADGING" | sed -n "s/package: name='\([^']*\)'.*/\1/p" | head -n 1)"
+          VERSION_NAME="$(printf '%s\n' "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -n 1)"
+          VERSION_CODE="$(printf '%s\n' "$BADGING" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" | head -n 1)"
+
+          [[ "$PACKAGE_ID" == "app.kirinbok" ]] || {
+            echo "::error::Wrong package id in APK: '$PACKAGE_ID'"
+            exit 1
+          }
+          [[ "$VERSION_NAME" == "$RELEASE_VERSION" ]] || {
+            echo "::error::Wrong APK version: '$VERSION_NAME' (expected '$RELEASE_VERSION')"
+            exit 1
+          }
+          [[ "$VERSION_CODE" == "$RELEASE_VERSION_CODE" ]] || {
+            echo "::error::Wrong APK version code: '$VERSION_CODE' (expected '$RELEASE_VERSION_CODE')"
+            exit 1
+          }
+
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+
+          mkdir -p artifacts
+          cp "$APK" "artifacts/KirinBok-$RELEASE_VERSION.apk"
+          (
+            cd artifacts
+            sha256sum "KirinBok-$RELEASE_VERSION.apk" > SHA256SUMS.txt
+          )
+
+          echo "apk_dir=artifacts" >> "$GITHUB_OUTPUT"
+          echo "Verified signed KirinBok Release APK v$RELEASE_VERSION."
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v\${{ steps.release_meta.outputs.version }}
+          name: KirinBok v\${{ steps.release_meta.outputs.version }}
+          body_path: \${{ steps.release_meta.outputs.notes_path }}
+          prerelease: \${{ steps.release_meta.outputs.prerelease }}
+          make_latest: \${{ steps.release_meta.outputs.make_latest }}
+          fail_on_unmatched_files: true
+          files: |
+            \${{ steps.assets.outputs.apk_dir }}/KirinBok-\${{ steps.release_meta.outputs.version }}.apk
+            \${{ steps.assets.outputs.apk_dir }}/SHA256SUMS.txt
+
+      - name: Remove signing material
+        if: always()
+        shell: bash
+        run: |
+          rm -f "$GITHUB_WORKSPACE/kirinbok-release.jks"
+          rm -f "$GITHUB_WORKSPACE/keystore.properties"
