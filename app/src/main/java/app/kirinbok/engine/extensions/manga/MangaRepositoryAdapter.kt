@@ -18,6 +18,10 @@ import kotlinx.serialization.protobuf.ProtoBuf
 import kotlinx.serialization.protobuf.ProtoNumber
 
 class MangaRepositoryAdapter {
+    private companion object {
+        const val MAX_DECOMPRESSED_INDEX_BYTES = 16 * 1024 * 1024
+    }
+
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     suspend fun fetch(indexUrl: String): List<MangaExtension> {
