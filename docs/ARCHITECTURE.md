@@ -34,6 +34,14 @@ Use Material 3 and a clean, content-first layout. Borrow interaction patterns ra
 - Keep progress writes resilient to process death.
 - Do not make the home screen depend on one source being online.
 
+## Build and release automation
+
+The **KirinBok APK Release** workflow follows the two-starting-method pattern used by KirinDL: a manual Actions dispatch for the repository owner, and a trigger-file push that ChatGPT can create when explicitly asked to build. The release channel is selected as Stable or Pre-release.
+
+Before compiling, the workflow reads NAME and CODE from `builtsrc/version.kt` and requires the matching `release notes/<version>.md` file. It prepares signing from repository Actions secrets, runs unit tests, builds the Release APK, verifies its package/version/signature, and publishes the APK with SHA-256 checksums as GitHub Release assets. APKs are not uploaded as Actions Artifacts. The workflow does not automatically change the app version.
+
+APK builds are deliberately not started by normal source commits. Trigger files are only created/updated when a build has been requested and the project is ready.
+
 ## Changelog automation
 
 The root `CHANGELOG.md` is generated from Git history by the **KirinBok File Tracker** workflow. It records recent commits, authors, timestamps in Asia/Kuala_Lumpur, commit links, and changed-file statuses. README and generated tracker files are excluded from history entries to prevent self-generated commits from cluttering the changelog.
