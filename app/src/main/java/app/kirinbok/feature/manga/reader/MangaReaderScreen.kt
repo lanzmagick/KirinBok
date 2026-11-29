@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.FitScreen
 import androidx.compose.material.icons.filled.NavigateBefore
@@ -60,7 +61,7 @@ import app.kirinbok.engine.extensions.manga.MangaSourceContract
 import app.kirinbok.engine.reader.MangaReaderLogic
 import kotlinx.coroutines.flow.distinctUntilChanged
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun MangaReaderScreen(
     manga: MangaDetails,
