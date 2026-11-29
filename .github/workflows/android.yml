@@ -201,45 +201,58 @@ jobs:
         run: |
           set -euo pipefail
 
-          APK="app/build/outputs/apk/release/app-release.apk"
-          [[ -f "$APK" ]] || {
-            echo "::error::Release APK was not generated at $APK"
-            exit 1
-          }
-
+          APK_DIR="app/build/outputs/apk/release"
           BUILD_TOOLS_VERSION="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
           AAPT="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt"
           APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner"
-          BADGING="$("$AAPT" dump badging "$APK")"
 
-          PACKAGE_ID="$(printf '%s\n' "$BADGING" | sed -n "s/package: name='\([^']*\)'.*/\1/p" | head -n 1)"
-          VERSION_NAME="$(printf '%s\n' "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -n 1)"
-          VERSION_CODE="$(printf '%s\n' "$BADGING" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" | head -n 1)"
-
-          [[ "$PACKAGE_ID" == "app.kirinbok" ]] || {
-            echo "::error::Wrong package id in APK: '$PACKAGE_ID'"
-            exit 1
-          }
-          [[ "$VERSION_NAME" == "$RELEASE_VERSION" ]] || {
-            echo "::error::Wrong APK version: '$VERSION_NAME' (expected '$RELEASE_VERSION')"
-            exit 1
-          }
-          [[ "$VERSION_CODE" == "$RELEASE_VERSION_CODE" ]] || {
-            echo "::error::Wrong APK version code: '$VERSION_CODE' (expected '$RELEASE_VERSION_CODE')"
-            exit 1
-          }
-
-          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          REQUIRED_APKS=(
+            "KirinBok-$RELEASE_VERSION-universal.apk"
+            "KirinBok-$RELEASE_VERSION-arm64-v8a.apk"
+            "KirinBok-$RELEASE_VERSION-armeabi-v7a.apk"
+            "KirinBok-$RELEASE_VERSION-x86.apk"
+            "KirinBok-$RELEASE_VERSION-x86_64.apk"
+          )
 
           mkdir -p artifacts
-          cp "$APK" "artifacts/KirinBok-$RELEASE_VERSION.apk"
+          for NAME in "${REQUIRED_APKS[@]}"; do
+            APK="$APK_DIR/$NAME"
+            [[ -f "$APK" ]] || {
+              echo "::error::Missing Release APK: $NAME"
+              find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' -print || true
+              exit 1
+            }
+
+            BADGING="$("$AAPT" dump badging "$APK")"
+            PACKAGE_ID="$(printf '%s\n' "$BADGING" | sed -n "s/package: name='\([^']*\)'.*/\1/p" | head -n 1)"
+            VERSION_NAME="$(printf '%s\n' "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -n 1)"
+            VERSION_CODE="$(printf '%s\n' "$BADGING" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" | head -n 1)"
+
+            [[ "$PACKAGE_ID" == "app.kirinbok" ]] || {
+              echo "::error::Wrong package id in $NAME: '$PACKAGE_ID'"
+              exit 1
+            }
+            [[ "$VERSION_NAME" == "$RELEASE_VERSION" ]] || {
+              echo "::error::Wrong version name in $NAME: '$VERSION_NAME'. Expected '$RELEASE_VERSION'"
+              exit 1
+            }
+            [[ "$VERSION_CODE" == "$RELEASE_VERSION_CODE" ]] || {
+              echo "::error::Wrong version code in $NAME: '$VERSION_CODE'. Expected '$RELEASE_VERSION_CODE'"
+              exit 1
+            }
+
+            "$APKSIGNER" verify --verbose --print-certs "$APK"
+            cp "$APK" "artifacts/$NAME"
+          done
+
           (
             cd artifacts
-            sha256sum "KirinBok-$RELEASE_VERSION.apk" > SHA256SUMS.txt
+            sha256sum "${REQUIRED_APKS[@]}" > SHA256SUMS.txt
+            cat SHA256SUMS.txt
           )
 
           echo "apk_dir=artifacts" >> "$GITHUB_OUTPUT"
-          echo "Verified signed KirinBok Release APK v$RELEASE_VERSION."
+          echo "Verified Universal, ARM64-v8a, ARMv7, x86 and x86_64 signed Release APKs for v$RELEASE_VERSION."
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -251,7 +264,11 @@ jobs:
           make_latest: ${{ steps.release_meta.outputs.make_latest }}
           fail_on_unmatched_files: true
           files: |
-            ${{ steps.assets.outputs.apk_dir }}/KirinBok-${{ steps.release_meta.outputs.version }}.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinBok-${{ steps.release_meta.outputs.version }}-universal.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinBok-${{ steps.release_meta.outputs.version }}-arm64-v8a.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinBok-${{ steps.release_meta.outputs.version }}-armeabi-v7a.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinBok-${{ steps.release_meta.outputs.version }}-x86.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinBok-${{ steps.release_meta.outputs.version }}-x86_64.apk
             ${{ steps.assets.outputs.apk_dir }}/SHA256SUMS.txt
 
       - name: Remove signing material
