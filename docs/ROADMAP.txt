@@ -55,7 +55,7 @@ Phase 1 work now in progress:
 - Independent Anime and Manga source contracts (not dynamically loaded).
 
 Still not implemented:
-- Automatic extension update/uninstall tracking, compatibility-aware runtime loading, and dynamic source execution.
+- Installed/disabled/incompatible extension inventory, extension update/uninstall controls, compatibility-aware runtime loading, and dynamic source execution.
 - Actual anime source browsing, episode resolution, and video playback.
 - Actual manga source browsing, chapter loading, and page reading.
 - Shared persistent library, download manager, and backups.
@@ -101,7 +101,7 @@ Exit criteria:
 
 PHASE 1 — APP ARCHITECTURE AND EXTENSION MANAGER
 ------------------------------------------------
-Status: IN PROGRESS — repository/catalogue, APK verification, bounded download, and Android installer handoff are in place; install-result tracking and runtime loading remain pending.
+Status: IN PROGRESS — repository/catalogue, APK verification, bounded download, Android PackageInstaller handoff, and persisted install outcomes are in place; installed inventory, updates/uninstall, and runtime loading remain pending.
 
 1.1 App structure
 [x] Separate Home, Anime, Manga, Library, and Extensions into feature folders.
@@ -137,8 +137,8 @@ Status: IN PROGRESS — repository/catalogue, APK verification, bounded download
     request Android's per-app unknown-source permission when needed.
 [x] Track installation results and display pending, installed, cancelled, and failed states from Android PackageInstaller.
 [ ] Add installed/disabled/incompatible extension inventory, update, and uninstall handling.
-[ ] Never silently execute an extension or silently install an APK.
-[ ] Keep extension packages outside the KirinBok application bundle.
+[x] Never silently execute an extension or silently install an APK.
+[x] Keep extension packages outside the KirinBok application bundle.
 [ ] Add clear compatibility errors and a way to open the upstream repository.
 
 1.4 Separate source adapters
@@ -148,11 +148,13 @@ Status: IN PROGRESS — repository/catalogue, APK verification, bounded download
 [ ] Verify package compatibility before loading source implementations.
 [x] Add initial tests for catalogue parsing, malformed data, and duplicate Anime package entries.
 [ ] Add broader integration/error tests against real upstream catalogues.
+[x] Add a unit-test-only GitHub Actions workflow; latest `:app:testDebugUnitTest` run passed after the Phase 1 installer changes.
 
 Phase 1 exit criteria:
 - Both repository formats can be refreshed and displayed.
-- The user can install and manage extensions with explicit consent.
-- Anime and Manga sources are loaded only through their matching APIs.
+- The user can review/pin repository keys, verify/download an APK, and hand it to Android PackageInstaller with explicit consent.
+- Installed/disabled/incompatible states plus extension update and uninstall controls are tracked.
+- Anime and Manga runtime sources are loaded only through their matching APIs after compatibility checks.
 - No extension APK/source code is embedded in KirinBok.
 
 PHASE 2 — MANGA BROWSING AND READER
