@@ -4,6 +4,13 @@
 
 _Generated: 29 Nov 2026 • 20:08 MYT_
 
+## 29 Nov 2026 • 20:08 MYT — `0b0baff`
+
+**Test gzip-compressed Mihon protobuf decoding**  
+By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/0b0baff3473bba98523d1e9cab0093fc79adf52f)
+
+- ✏️ Updated: `app/src/test/java/app/kirinbok/engine/extensions/manga/MangaRepositoryAdapterTest.kt`
+
 ## 29 Nov 2026 • 20:08 MYT — `08ab21e`
 
 **Support gzip-compressed Mihon protobuf indexes**  
@@ -119,10 +126,3 @@ By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commi
 By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/cc5ac938cb642fd8ac0d14936831821fc869f111)
 
 - ✏️ Updated: `app/build.gradle.kts`
-
-## 29 Nov 2026 • 19:42 MYT — `e9db411`
-
-**Fix GitHub Actions expression escaping**  
-By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/e9db411e8d91409c40958696e76fabd4ce5a9a80)
-
-- ✏️ Updated: `.github/workflows/android.yml`
