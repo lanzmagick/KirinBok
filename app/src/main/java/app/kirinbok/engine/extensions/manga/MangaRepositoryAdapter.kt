@@ -4,6 +4,7 @@ import app.kirinbok.engine.extensions.MangaExtension
 import app.kirinbok.engine.extensions.MangaSourceInfo
 import app.kirinbok.engine.extensions.http.ExtensionHttpClient
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.util.zip.GZIPInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -83,7 +84,21 @@ class MangaRepositoryAdapter {
             bytes[0] == 0x1f.toByte() &&
             bytes[1] == 0x8b.toByte()
         if (!isGzip) return bytes
-        return GZIPInputStream(ByteArrayInputStream(bytes)).use { it.readBytes() }
+        return GZIPInputStream(ByteArrayInputStream(bytes)).use { input ->
+            val output = ByteArrayOutputStream()
+            val buffer = ByteArray(8 * 1024)
+            var total = 0
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                total += count
+                require(total <= MAX_DECOMPRESSED_INDEX_BYTES) {
+                    "Decompressed manga index is larger than the 16 MiB safety limit."
+                }
+                output.write(buffer, 0, count)
+            }
+            output.toByteArray()
+        }
     }
 }
 
