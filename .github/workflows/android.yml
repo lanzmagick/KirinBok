@@ -1,6 +1,6 @@
 name: KirinBok APK Release
 
-run-name: \${{ inputs.run_title != '' && format('{0} — {1}', inputs.release_channel == 'prerelease' && 'Pre-release' || 'Stable', inputs.run_title) || (inputs.release_channel == 'prerelease' && 'KirinBok Pre-release' || 'KirinBok Stable') }}
+run-name: ${{ inputs.run_title != '' && format('{0} — {1}', inputs.release_channel == 'prerelease' && 'Pre-release' || 'Stable', inputs.run_title) || (inputs.release_channel == 'prerelease' && 'KirinBok Pre-release' || 'KirinBok Stable') }}
 
 on:
   # Method 1: the repository owner runs this from Actions.
@@ -72,7 +72,7 @@ jobs:
         id: release_meta
         shell: python
         env:
-          INPUT_RELEASE_CHANNEL: \${{ inputs.release_channel }}
+          INPUT_RELEASE_CHANNEL: ${{ inputs.release_channel }}
         run: |
           import os
           import re
@@ -159,15 +159,15 @@ jobs:
       - name: Prepare release signing
         shell: bash
         env:
-          KIRINBOK_KEYSTORE_BASE64: \${{ secrets.KIRINBOK_KEYSTORE_BASE64 }}
-          KIRINBOK_KEYSTORE_PASSWORD: \${{ secrets.KIRINBOK_KEYSTORE_PASSWORD }}
-          KIRINBOK_KEY_ALIAS: \${{ secrets.KIRINBOK_KEY_ALIAS }}
-          KIRINBOK_KEY_PASSWORD: \${{ secrets.KIRINBOK_KEY_PASSWORD }}
+          KIRINBOK_KEYSTORE_BASE64: ${{ secrets.KIRINBOK_KEYSTORE_BASE64 }}
+          KIRINBOK_KEYSTORE_PASSWORD: ${{ secrets.KIRINBOK_KEYSTORE_PASSWORD }}
+          KIRINBOK_KEY_ALIAS: ${{ secrets.KIRINBOK_KEY_ALIAS }}
+          KIRINBOK_KEY_PASSWORD: ${{ secrets.KIRINBOK_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           for name in KIRINBOK_KEYSTORE_BASE64 KIRINBOK_KEYSTORE_PASSWORD KIRINBOK_KEY_ALIAS KIRINBOK_KEY_PASSWORD
           do
-            if [[ -z "\${!name:-}" ]]; then
+            if [[ -z "${!name:-}" ]]; then
               echo "::error::$name is missing from GitHub Actions secrets."
               exit 1
             fi
@@ -196,8 +196,8 @@ jobs:
         id: assets
         shell: bash
         env:
-          RELEASE_VERSION: \${{ steps.release_meta.outputs.version }}
-          RELEASE_VERSION_CODE: \${{ steps.release_meta.outputs.version_code }}
+          RELEASE_VERSION: ${{ steps.release_meta.outputs.version }}
+          RELEASE_VERSION_CODE: ${{ steps.release_meta.outputs.version_code }}
         run: |
           set -euo pipefail
 
@@ -244,15 +244,15 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v\${{ steps.release_meta.outputs.version }}
-          name: KirinBok v\${{ steps.release_meta.outputs.version }}
-          body_path: \${{ steps.release_meta.outputs.notes_path }}
-          prerelease: \${{ steps.release_meta.outputs.prerelease }}
-          make_latest: \${{ steps.release_meta.outputs.make_latest }}
+          tag_name: v${{ steps.release_meta.outputs.version }}
+          name: KirinBok v${{ steps.release_meta.outputs.version }}
+          body_path: ${{ steps.release_meta.outputs.notes_path }}
+          prerelease: ${{ steps.release_meta.outputs.prerelease }}
+          make_latest: ${{ steps.release_meta.outputs.make_latest }}
           fail_on_unmatched_files: true
           files: |
-            \${{ steps.assets.outputs.apk_dir }}/KirinBok-\${{ steps.release_meta.outputs.version }}.apk
-            \${{ steps.assets.outputs.apk_dir }}/SHA256SUMS.txt
+            ${{ steps.assets.outputs.apk_dir }}/KirinBok-${{ steps.release_meta.outputs.version }}.apk
+            ${{ steps.assets.outputs.apk_dir }}/SHA256SUMS.txt
 
       - name: Remove signing material
         if: always()
