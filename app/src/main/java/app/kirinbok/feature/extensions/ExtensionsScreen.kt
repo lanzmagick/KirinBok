@@ -6,6 +6,9 @@ import app.kirinbok.engine.extensions.ExtensionKind
 import app.kirinbok.engine.extensions.ExtensionRepositorySetting
 import app.kirinbok.engine.extensions.ExtensionSigningFingerprint
 import app.kirinbok.engine.extensions.ExtensionPackageInstaller
+import app.kirinbok.engine.extensions.ExtensionInstallState
+import app.kirinbok.engine.extensions.ExtensionInstallStatus
+import app.kirinbok.engine.extensions.ExtensionInstallStatusStore
 import app.kirinbok.engine.extensions.VerifiedExtensionPackage
 import java.text.DateFormat
 import java.util.Date
@@ -43,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -75,6 +79,7 @@ fun ExtensionsScreen() {
     val expanded = remember { mutableStateMapOf<String, Boolean>() }
     val catalogues = remember { mutableStateMapOf<String, List<ExtensionCatalogEntry>>() }
     val verifiedApks = remember { mutableStateMapOf<String, VerifiedExtensionPackage>() }
+    val installStatuses by ExtensionInstallStatusStore.statuses.collectAsState()
     var workingExtensionKey by remember { mutableStateOf<String?>(null) }
     var extensionActionMessage by remember { mutableStateOf<String?>(null) }
 
@@ -85,7 +90,10 @@ fun ExtensionsScreen() {
         }
     }
 
-    LaunchedEffect(Unit) { reload() }
+    LaunchedEffect(Unit) {
+        ExtensionInstallStatusStore.load(context)
+        reload()
+    }
 
     val visibleRepositories = repositories.filter { it.kind == selectedKind }
     val filteredRepositories = visibleRepositories.map { repository ->
@@ -205,6 +213,7 @@ fun ExtensionsScreen() {
                 onTrustSigningKey = { pendingTrustKey = repository },
                 onRevokeSigningKey = { pendingRevokeKey = repository },
                 verifiedApks = verifiedApks,
+                installStatuses = installStatuses,
                 workingExtensionKey = workingExtensionKey,
                 onDownloadAndVerify = { entry ->
                     val key = extensionInstallKey(repository.id, entry)
@@ -244,11 +253,14 @@ fun ExtensionsScreen() {
                                 extensionActionMessage =
                                     "Allow KirinBok to install unknown apps in Android settings, then tap Install again."
                             } else {
-                                context.startActivity(
-                                    ExtensionPackageInstaller.installIntent(context, verified),
+                                val sessionId = ExtensionPackageInstaller.install(
+                                    context,
+                                    repository.id,
+                                    verified,
                                 )
                                 extensionActionMessage =
-                                    "Android Package Installer opened. Confirm or cancel the installation on your device."
+                                    "Android installation session " + sessionId +
+                                        " started. Confirm the installation on your device."
                             }
                         } catch (error: Exception) {
                             extensionActionMessage = error.message ?: "Unable to open Android Package Installer."
@@ -360,6 +372,7 @@ private fun RepositoryCard(
     onTrustSigningKey: () -> Unit,
     onRevokeSigningKey: () -> Unit,
     verifiedApks: Map<String, VerifiedExtensionPackage>,
+    installStatuses: Map<String, ExtensionInstallStatus>,
     workingExtensionKey: String?,
     onDownloadAndVerify: (ExtensionCatalogEntry) -> Unit,
     onInstallVerified: (ExtensionCatalogEntry) -> Unit,
@@ -502,6 +515,24 @@ private fun RepositoryCard(
                             }
                             val entryKey = extensionInstallKey(repository.id, entry)
                             val stagedApk = verifiedApks[entryKey]
+                            val installStatus = installStatuses[entryKey]
+                            installStatus?.let { status ->
+                                val statusText = when (status.state) {
+                                    ExtensionInstallState.PENDING_USER_ACTION -> "Waiting for Android confirmation"
+                                    ExtensionInstallState.INSTALLED -> "Installed"
+                                    ExtensionInstallState.CANCELLED -> "Installation cancelled"
+                                    ExtensionInstallState.FAILED -> "Installation failed"
+                                }
+                                Text(
+                                    status.message?.let { statusText + ": " + it } ?: statusText,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = when (status.state) {
+                                        ExtensionInstallState.INSTALLED -> MaterialTheme.colorScheme.primary
+                                        ExtensionInstallState.FAILED -> MaterialTheme.colorScheme.error
+                                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                )
+                            }
                             if (stagedApk != null) {
                                 Text(
                                     "Verified APK ready: " + stagedApk.apkFile.name,
@@ -510,9 +541,16 @@ private fun RepositoryCard(
                                 )
                                 TextButton(
                                     onClick = { onInstallVerified(entry) },
-                                    enabled = workingExtensionKey != entryKey,
+                                    enabled = workingExtensionKey != entryKey &&
+                                        installStatus?.state != ExtensionInstallState.PENDING_USER_ACTION,
                                 ) {
-                                    Text("Install")
+                                    Text(
+                                        if (installStatus?.state == ExtensionInstallState.INSTALLED) {
+                                            "Reinstall"
+                                        } else {
+                                            "Install"
+                                        },
+                                    )
                                 }
                             } else {
                                 TextButton(

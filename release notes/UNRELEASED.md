@@ -11,7 +11,8 @@ These notes track roadmap work in progress. They are not a published release and
 - Retrieved Anime and Manga repository signing-key fingerprints and surfaced missing fingerprints as an installation blocker.
 - Added explicit per-repository signing-key pin/revoke controls; changed keys block APK verification until reviewed.
 - Added APK metadata and signer verification against both the published and user-pinned fingerprints.
-- Added bounded HTTPS APK downloads to app-private storage and explicit Android Package Installer handoff through FileProvider.
+- Added bounded HTTPS APK downloads to app-private storage and explicit Android PackageInstaller session handoff.
+- Added persisted pending/installed/cancelled/failed installation outcomes from the Android system installer.
 - Added last-known-good catalogue caching, extension search, and language filtering.
 - Kept third-party extension APKs and source code outside the KirinBok app bundle.
 

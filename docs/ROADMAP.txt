@@ -135,8 +135,8 @@ Status: IN PROGRESS — repository/catalogue, APK verification, bounded download
     HTTPS-only redirects, temporary-file cleanup, and no bundled packages.
 [x] Hand verified APKs to Android Package Installer only after explicit user tap;
     request Android's per-app unknown-source permission when needed.
-[ ] Track installation results and installed/disabled/incompatible extension states.
-[ ] Add extension update and uninstall handling, including failed/cancelled states.
+[x] Track installation results and display pending, installed, cancelled, and failed states from Android PackageInstaller.
+[ ] Add installed/disabled/incompatible extension inventory, update, and uninstall handling.
 [ ] Never silently execute an extension or silently install an APK.
 [ ] Keep extension packages outside the KirinBok application bundle.
 [ ] Add clear compatibility errors and a way to open the upstream repository.
