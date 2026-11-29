@@ -29,6 +29,7 @@ object ExtensionHttpClient {
             if (!response.isSuccessful) {
                 throw IOException("HTTP " + response.code + " while fetching repository index.")
             }
+            requireHttpsUrl(response.request.url.toString())
             val body = response.body ?: throw IOException("Repository returned an empty response.")
             if (body.contentLength() > MAX_INDEX_BYTES) {
                 throw IOException("Repository index is larger than the 16 MiB safety limit.")
