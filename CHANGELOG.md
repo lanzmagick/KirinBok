@@ -4,6 +4,13 @@
 
 _Generated: 29 Nov 2026 • 19:44 MYT_
 
+## 29 Nov 2026 • 19:44 MYT — `d830b11`
+
+**Document KirinDL-style ABI APK variants**  
+By **LanzMagick** • [View commit](https://github.com/lanzmagick/KirinBok/commit/d830b11ccddbf3564a4318b1a38d9a14b0bccb1c)
+
+- ✏️ Updated: `docs/BUILD.md`
+
 ## 29 Nov 2026 • 19:44 MYT — `755664b`
 
 **Verify and publish all five ABI APK variants**  
