@@ -44,6 +44,16 @@ class AnimeRepositoryAdapter {
                 val versionCode = item.long("code", "versionCode") ?: 0L
                 val language = item.string("lang", "language") ?: "all"
                 val icon = item.string("icon", "iconUrl").orEmpty()
+                val apkPath = if (apk.startsWith("http", ignoreCase = true) || apk.contains('/')) {
+                    apk
+                } else {
+                    "apk/" + apk
+                }
+                val iconPath = when {
+                    icon.isBlank() -> "icon/" + packageName + ".png"
+                    icon.startsWith("http", ignoreCase = true) || icon.contains('/') -> icon
+                    else -> "icon/" + icon
+                }
                 val nsfw = item.int("nsfw", "isNsfw")?.let { it != 0 }
                     ?: item.boolean("nsfw", "isNsfw")
                     ?: false
@@ -54,8 +64,8 @@ class AnimeRepositoryAdapter {
                     versionName = versionName,
                     versionCode = versionCode,
                     language = language,
-                    apkUrl = ExtensionHttpClient.resolveUrl(indexUrl, apk),
-                    iconUrl = if (icon.isBlank()) "" else ExtensionHttpClient.resolveUrl(indexUrl, icon),
+                    apkUrl = ExtensionHttpClient.resolveUrl(indexUrl, apkPath),
+                    iconUrl = ExtensionHttpClient.resolveUrl(indexUrl, iconPath),
                     isNsfw = nsfw,
                     sourceCount = sourceCount,
                 )
