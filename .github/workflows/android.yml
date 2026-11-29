@@ -225,7 +225,14 @@ jobs:
           AAPT="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt"
           APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner"
 
-          REQUIRED_APKS=(
+          SOURCE_APKS=(
+            "app-universal-release.apk"
+            "app-arm64-v8a-release.apk"
+            "app-armeabi-v7a-release.apk"
+            "app-x86-release.apk"
+            "app-x86_64-release.apk"
+          )
+          RELEASE_APKS=(
             "KirinBok-$RELEASE_VERSION-universal.apk"
             "KirinBok-$RELEASE_VERSION-arm64-v8a.apk"
             "KirinBok-$RELEASE_VERSION-armeabi-v7a.apk"
@@ -234,10 +241,12 @@ jobs:
           )
 
           mkdir -p artifacts
-          for NAME in "${REQUIRED_APKS[@]}"; do
-            APK="$APK_DIR/$NAME"
+          for INDEX in "${!SOURCE_APKS[@]}"; do
+            SOURCE_NAME="${SOURCE_APKS[$INDEX]}"
+            RELEASE_NAME="${RELEASE_APKS[$INDEX]}"
+            APK="$APK_DIR/$SOURCE_NAME"
             [[ -f "$APK" ]] || {
-              echo "::error::Missing Release APK: $NAME"
+              echo "::error::Missing Release APK: $SOURCE_NAME"
               find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' -print || true
               exit 1
             }
@@ -248,25 +257,25 @@ jobs:
             VERSION_CODE="$(printf '%s\n' "$BADGING" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" | head -n 1)"
 
             [[ "$PACKAGE_ID" == "app.kirinbok" ]] || {
-              echo "::error::Wrong package id in $NAME: '$PACKAGE_ID'"
+              echo "::error::Wrong package id in $SOURCE_NAME: '$PACKAGE_ID'"
               exit 1
             }
             [[ "$VERSION_NAME" == "$RELEASE_VERSION" ]] || {
-              echo "::error::Wrong version name in $NAME: '$VERSION_NAME'. Expected '$RELEASE_VERSION'"
+              echo "::error::Wrong version name in $SOURCE_NAME: '$VERSION_NAME'. Expected '$RELEASE_VERSION'"
               exit 1
             }
             [[ "$VERSION_CODE" == "$RELEASE_VERSION_CODE" ]] || {
-              echo "::error::Wrong version code in $NAME: '$VERSION_CODE'. Expected '$RELEASE_VERSION_CODE'"
+              echo "::error::Wrong version code in $SOURCE_NAME: '$VERSION_CODE'. Expected '$RELEASE_VERSION_CODE'"
               exit 1
             }
 
             "$APKSIGNER" verify --verbose --print-certs "$APK"
-            cp "$APK" "artifacts/$NAME"
+            cp "$APK" "artifacts/$RELEASE_NAME"
           done
 
           (
             cd artifacts
-            sha256sum "${REQUIRED_APKS[@]}" > SHA256SUMS.txt
+            sha256sum "${RELEASE_APKS[@]}" > SHA256SUMS.txt
             cat SHA256SUMS.txt
           )
 
