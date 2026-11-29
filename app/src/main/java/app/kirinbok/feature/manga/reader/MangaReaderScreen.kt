@@ -64,6 +64,7 @@ import coil3.compose.AsyncImage
 import coil3.network.NetworkHeaders
 import coil3.network.httpHeaders
 import coil3.request.ImageRequest
+import java.security.MessageDigest
 import app.kirinbok.data.manga.MangaPageDirection
 import app.kirinbok.data.manga.MangaReaderBrightness
 import app.kirinbok.data.manga.MangaReaderOrientation
@@ -107,7 +108,7 @@ fun MangaReaderScreen(
         activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
     }
     val originallyKeptScreenOn = remember(window) {
-        window?.attributes?.flags?.and(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) != 0
+        window?.let { (it.attributes.flags and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) != 0 } ?: false
     }
 
     LaunchedEffect(context) { MangaReaderPreferencesStore.load(context) }
@@ -151,7 +152,6 @@ fun MangaReaderScreen(
         }
     }
 
-    LaunchedEffect(context) { MangaReaderPreferencesStore.load(context) }
     LaunchedEffect(source.id, manga.id, chapter.id, pages.size) {
         currentPage = MangaReadingStore.state(context, source.id, manga.id, chapter.id)?.currentPage
             ?.let { MangaReaderLogic.clampPage(it, pages.size) } ?: 0
@@ -445,10 +445,19 @@ private fun MangaPage.toImageRequest(context: Context, retryToken: Int): ImageRe
             !it.equals("connection", ignoreCase = true) &&
             !it.equals("transfer-encoding", ignoreCase = true)
     }
-    val requestKey = imageUrl + "#" + safeHeaders.toSortedMap().hashCode()
+    val cacheInput = buildString {
+        append(imageUrl)
+        safeHeaders.toSortedMap(String.CASE_INSENSITIVE_ORDER).forEach { (name, value) ->
+            append('\n').append(name.lowercase()).append(':').append(value)
+        }
+    }
+    val cacheDigest = MessageDigest.getInstance("SHA-256")
+        .digest(cacheInput.toByteArray())
+        .joinToString("") { "%02x".format(it) }
+    val requestKey = "kirinbok-manga-page:" + cacheDigest
     val builder = ImageRequest.Builder(context)
         .data(imageUrl)
-        .memoryCacheKey(requestKey + "#" + retryToken)
+        .memoryCacheKey(requestKey + ":" + retryToken)
         .diskCacheKey(requestKey)
     if (safeHeaders.isNotEmpty()) {
         val networkHeaders = NetworkHeaders.Builder().apply {

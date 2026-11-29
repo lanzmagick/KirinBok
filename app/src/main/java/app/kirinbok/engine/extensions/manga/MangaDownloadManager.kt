@@ -16,6 +16,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 /** Manages Manga transfers independently from a Compose screen's lifecycle. */
@@ -26,6 +28,7 @@ object MangaDownloadManager {
 
     fun enqueue(context: Context, registered: RegisteredMangaSource, manga: MangaDetails, chapter: MangaChapter) {
         val id = taskId(registered.source.id, manga.id, chapter.id)
+        if (jobs[id]?.isActive == true) return
         val previous = DownloadQueueStore.tasks(context).firstOrNull { it.id == id }
         val complete = MangaOfflineStore.isDownloaded(context, manga.id, chapter.id)
         val task = DownloadTask(
@@ -55,6 +58,7 @@ object MangaDownloadManager {
     }
 
     fun resume(context: Context, taskId: String): Boolean {
+        if (jobs[taskId]?.isActive == true) return true
         val task = DownloadQueueStore.tasks(context).firstOrNull { it.id == taskId } ?: return false
         if (task.kind != ExtensionKind.MANGA || task.sourceId == null ||
             task.mangaId.isNullOrBlank() || task.chapterId.isNullOrBlank()
@@ -90,13 +94,9 @@ object MangaDownloadManager {
         val task = DownloadQueueStore.tasks(context).firstOrNull { it.id == taskId } ?: return
         DownloadQueueStore.upsert(context, task.copy(state = DownloadTaskState.CANCELLED, errorMessage = null))
         val job = jobs[taskId]
-        if (job == null) {
-            deletePartial(context, task)
-        } else {
-            scope.launch {
-                job.cancelAndJoin()
-                deletePartial(context, task)
-            }
+        scope.launch {
+            if (job != null) job.cancelAndJoin()
+            deletePartialNow(context, task)
         }
     }
 
@@ -132,10 +132,12 @@ object MangaDownloadManager {
                     try {
                         val pages = source.getPages(chapter.id).sortedBy { it.index }
                         MangaOfflineStore.downloadChapter(appContext, task.mangaId ?: "", chapter, pages) { done, total ->
-                            DownloadQueueStore.upsert(
-                                appContext,
-                                active.copy(progressFraction = done.toFloat() / total.coerceAtLeast(1), errorMessage = null),
-                            )
+                            if (jobs[task.id]?.isActive == true) {
+                                DownloadQueueStore.upsert(
+                                    appContext,
+                                    active.copy(progressFraction = done.toFloat() / total.coerceAtLeast(1), errorMessage = null),
+                                )
+                            }
                         }
                         DownloadQueueStore.upsert(
                             appContext,
@@ -146,6 +148,7 @@ object MangaDownloadManager {
                         // pause/cancel persists its state before cancelling the transfer Job
                         throw cancelled
                     } catch (io: IOException) {
+                        currentCoroutineContext().ensureActive()
                         if (retries >= MAX_RETRIES) {
                             DownloadQueueStore.upsert(
                                 appContext,
@@ -160,6 +163,7 @@ object MangaDownloadManager {
                         )
                         delay(500L shl (retries - 1))
                     } catch (exception: Exception) {
+                        currentCoroutineContext().ensureActive()
                         DownloadQueueStore.upsert(
                             appContext,
                             active.copy(state = DownloadTaskState.FAILED, errorMessage = exception.message ?: "Chapter download failed."),
@@ -174,10 +178,10 @@ object MangaDownloadManager {
         }
     }
 
-    private fun deletePartial(context: Context, task: DownloadTask) {
+    private fun deletePartialNow(context: Context, task: DownloadTask) {
         val mangaId = task.mangaId ?: return
         val chapterId = task.chapterId ?: return
-        scope.launch { MangaOfflineStore.deleteChapter(context, mangaId, chapterId) }
+        MangaOfflineStore.deleteChapter(context, mangaId, chapterId)
     }
 
     private fun taskId(sourceId: Long, mangaId: String, chapterId: String): String =

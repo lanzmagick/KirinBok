@@ -25,14 +25,17 @@ object DownloadQueueStore {
     private const val PREFS = "kirinbok_download_queue"
     private const val KEY = "tasks"
     private val json = Json { ignoreUnknownKeys = true }
+    @Synchronized
     fun tasks(context: Context): List<DownloadTask> {
         val raw = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null) ?: return emptyList()
         return runCatching { json.decodeFromString<List<DownloadTask>>(raw) }.getOrDefault(emptyList()).sortedByDescending { it.createdAt }
     }
+    @Synchronized
     fun upsert(context: Context, task: DownloadTask) {
         val progress = if (task.progressFraction.isFinite()) task.progressFraction.coerceIn(0f, 1f) else 0f
         save(context, tasks(context).filterNot { it.id == task.id } + task.copy(progressFraction = progress))
     }
+    @Synchronized
     fun remove(context: Context, id: String) = save(context, tasks(context).filterNot { it.id == id })
     private fun save(context: Context, list: List<DownloadTask>) {
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, json.encodeToString(list)).apply()

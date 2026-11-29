@@ -28,7 +28,7 @@ The Extensions screen supports adding, editing, enabling, disabling, removing, a
 
 **Phase 1 — extension manager and app architecture: completed.**
 
-**Phase 2 — Manga browsing and reader: in progress.** The Manga search/detail/chapter UI, gated source registry, reader modes, saved reading progress, and private offline chapter storage are implemented. The remaining major blocker is a compatible KeiSource/Mihon host runtime (libVersion 1.6) and its authenticated network/image bridge; installed extension APKs are not yet executed by KirinBok. Reader navigation/preloading, more reader controls, download pause/resume/cancel, and real-device validation also remain.
+**Phase 2 — Manga browsing and reader: in progress.** The Manga search/detail/chapter UI, gated source registry, reader modes, saved reading progress, private offline chapter storage, cross-chapter navigation, page preloading, source-header-aware image requests, reader brightness/orientation/full-screen controls, and download pause/resume/cancel/retry are implemented. The remaining major blocker is a compatible KeiSource/Mihon host runtime (libVersion 1.6) and its live authenticated network/source bridge; installed extension APKs are not yet executed by KirinBok. Live-source and real-device validation remain pending.
 
 **Later phases:** Anime browsing and playback (Phase 3), shared Library/history completion (Phase 4), UX/device support (Phase 5), and full testing/release preparation (Phase 6) are not yet complete. The release APK phase remains gated until Phase 6 is complete and release approval is recorded.
 
