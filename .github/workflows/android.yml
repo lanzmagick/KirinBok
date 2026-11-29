@@ -161,11 +161,9 @@ jobs:
         env:
           KIRINBOK_KEYSTORE_BASE64: ${{ secrets.KIRINBOK_KEYSTORE_BASE64 }}
           KIRINBOK_KEYSTORE_PASSWORD: ${{ secrets.KIRINBOK_KEYSTORE_PASSWORD }}
-          KIRINBOK_KEY_ALIAS: ${{ secrets.KIRINBOK_KEY_ALIAS }}
-          KIRINBOK_KEY_PASSWORD: ${{ secrets.KIRINBOK_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          for name in KIRINBOK_KEYSTORE_BASE64 KIRINBOK_KEYSTORE_PASSWORD KIRINBOK_KEY_ALIAS KIRINBOK_KEY_PASSWORD
+          for name in KIRINBOK_KEYSTORE_BASE64 KIRINBOK_KEYSTORE_PASSWORD
           do
             if [[ -z "${!name:-}" ]]; then
               echo "::error::$name is missing from GitHub Actions secrets."
@@ -175,6 +173,12 @@ jobs:
 
           printf '%s' "$KIRINBOK_KEYSTORE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/kirinbok-release.jks"
           chmod 600 "$GITHUB_WORKSPACE/kirinbok-release.jks"
+
+          # Default convention: alias "kirinbok"; key password equals store password.
+          # Adjust these two fixed values later if the supplied keystore uses another alias/password.
+          KIRINBOK_KEY_ALIAS="kirinbok"
+          KIRINBOK_KEY_PASSWORD="$KIRINBOK_KEYSTORE_PASSWORD"
+
           printf 'keyAlias=%s\nkeyPassword=%s\nstoreFile=%s\nstorePassword=%s\n' \
             "$KIRINBOK_KEY_ALIAS" \
             "$KIRINBOK_KEY_PASSWORD" \
