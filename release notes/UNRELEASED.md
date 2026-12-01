@@ -69,10 +69,11 @@ The Manga screen is wired to the new gated registry, but the registry is empty u
 ## Phase 2 — Manga source filter preferences
 
 - Added an app-facing source filter model for category, status, and other source-defined filters.
-- Added per-source persistence for selected filter options, with stale/removed upstream values safely discarded.
-- Added source-filter UI chips and routed selected values through filtered search, Popular, and Latest contract methods.
-- Added unit tests for multi-select, single-select, saved-value cleanup, and duplicate option validation.
-- Live filter discovery and Mihon FilterList mapping remain pending until the KeiSource host runtime is integrated.
+- Added control types for multi-select, single-select, text, checkbox, tri-state, sort, header, and separator entries so the app contract can represent common Mihon FilterList controls.
+- Added per-source persistence for selected filter values, with stale/removed upstream values safely discarded and invalid checkbox/tri-state values rejected.
+- Expanded Manga browse filters with text inputs and checkboxes alongside the existing selection chips; values continue through filtered search, Popular, and Latest contract methods.
+- Added unit coverage for text, checkbox, tri-state, sort, structural entries, multi/single select, and saved-value cleanup.
+- Live Mihon FilterList conversion, nested group mapping, and application to installed sources remain pending until the KeiSource host runtime is integrated.
 
 
 ## Phase 2 — KeiSource host runtime investigation
