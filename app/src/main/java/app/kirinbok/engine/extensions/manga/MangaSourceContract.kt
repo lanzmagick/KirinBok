@@ -26,10 +26,23 @@ interface MangaSourceContract {
 
 enum class MangaSourceFilterKind { CATEGORY, STATUS, OTHER }
 
-data class MangaSourceFilterOption(
-    val id: String,
-    val label: String,
-)
+/**
+ * UI controls used to represent native Mihon FilterList entries.
+ * SORT option IDs use "<index>:<asc|desc>" and TRI_STATE values use
+ * "0" (ignore), "1" (include), and "2" (exclude).
+ */
+enum class MangaSourceFilterControl {
+    MULTI_SELECT,
+    SINGLE_SELECT,
+    TEXT,
+    CHECKBOX,
+    TRI_STATE,
+    SORT,
+    HEADER,
+    SEPARATOR,
+}
+
+data class MangaSourceFilterOption(val id: String, val label: String)
 
 data class MangaSourceFilterGroup(
     val id: String,
@@ -37,14 +50,15 @@ data class MangaSourceFilterGroup(
     val kind: MangaSourceFilterKind,
     val options: List<MangaSourceFilterOption>,
     val multiple: Boolean = false,
+    val control: MangaSourceFilterControl = if (multiple) {
+        MangaSourceFilterControl.MULTI_SELECT
+    } else {
+        MangaSourceFilterControl.SINGLE_SELECT
+    },
+    val hint: String? = null,
 )
 
-data class MangaSearchResult(
-    val id: String,
-    val title: String,
-    val url: String,
-    val coverUrl: String?,
-)
+data class MangaSearchResult(val id: String, val title: String, val url: String, val coverUrl: String?)
 
 data class MangaDetails(
     val id: String,
