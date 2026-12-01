@@ -21,6 +21,8 @@ import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -56,6 +58,8 @@ import app.kirinbok.engine.extensions.manga.MangaDetails
 import app.kirinbok.engine.extensions.manga.MangaPage
 import app.kirinbok.engine.extensions.manga.MangaSearchResult
 import app.kirinbok.engine.extensions.manga.MangaSourceFilterGroup
+import app.kirinbok.engine.extensions.manga.MangaSourceFilterControl
+import app.kirinbok.engine.extensions.manga.MangaSourceFilterOption
 import app.kirinbok.engine.extensions.manga.MangaSourceFilterLogic
 import app.kirinbok.engine.extensions.manga.MangaSourceRegistry
 import app.kirinbok.engine.extensions.manga.RegisteredMangaSource
@@ -339,35 +343,84 @@ fun MangaScreen(onOpenExtensions: () -> Unit) {
         }
         if (selectedSourceId != "all" && browseFilterGroups.isNotEmpty()) {
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Browse filters", style = MaterialTheme.typography.titleSmall)
                     browseFilterGroups.forEach { group ->
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(
-                                group.title,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Row(
-                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                group.options.forEach { option ->
-                                    FilterChip(
-                                        selected = option.id in selectedBrowseFilters[group.id].orEmpty(),
-                                        onClick = {
-                                            val updated = MangaSourceFilterLogic.toggle(
-                                                selectedBrowseFilters,
-                                                group,
-                                                option.id,
-                                            )
-                                            selectedBrowseFilters = updated
-                                            sources.firstOrNull { it.source.id.toString() == selectedSourceId }?.let {
-                                                MangaSourcePreferencesStore.save(context, it.source.id, updated)
-                                            }
-                                        },
-                                        label = { Text(option.label) },
+                        val currentValues = selectedBrowseFilters[group.id].orEmpty()
+                        val currentValue = currentValues.firstOrNull().orEmpty()
+                        val updateValue: (String) -> Unit = { value ->
+                            val updated = MangaSourceFilterLogic.setValue(selectedBrowseFilters, group, value)
+                            selectedBrowseFilters = updated
+                            sources.firstOrNull { it.source.id.toString() == selectedSourceId }?.let {
+                                MangaSourcePreferencesStore.save(context, it.source.id, updated)
+                            }
+                        }
+                        when (group.control) {
+                            MangaSourceFilterControl.HEADER -> {
+                                Text(group.title, style = MaterialTheme.typography.titleSmall)
+                            }
+                            MangaSourceFilterControl.SEPARATOR -> HorizontalDivider()
+                            MangaSourceFilterControl.TEXT -> {
+                                OutlinedTextField(
+                                    value = currentValue,
+                                    onValueChange = updateValue,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    label = { Text(group.title) },
+                                )
+                            }
+                            MangaSourceFilterControl.CHECKBOX -> {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(
+                                        checked = currentValue == "true",
+                                        onCheckedChange = { checked -> updateValue(checked.toString()) },
                                     )
+                                    Text(group.hint ?: group.title, style = MaterialTheme.typography.bodyMedium)
+                                }
+                            }
+                            MangaSourceFilterControl.MULTI_SELECT,
+                            MangaSourceFilterControl.SINGLE_SELECT,
+                            MangaSourceFilterControl.TRI_STATE,
+                            MangaSourceFilterControl.SORT -> {
+                                val options = if (
+                                    group.control == MangaSourceFilterControl.TRI_STATE && group.options.isEmpty()
+                                ) {
+                                    listOf(
+                                        MangaSourceFilterOption("0", "Ignore"),
+                                        MangaSourceFilterOption("1", "Include"),
+                                        MangaSourceFilterOption("2", "Exclude"),
+                                    )
+                                } else {
+                                    group.options
+                                }
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(
+                                        group.title,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        options.forEach { option ->
+                                            FilterChip(
+                                                selected = option.id in currentValues,
+                                                onClick = {
+                                                    val updated = MangaSourceFilterLogic.toggle(
+                                                        selectedBrowseFilters,
+                                                        group,
+                                                        option.id,
+                                                    )
+                                                    selectedBrowseFilters = updated
+                                                    sources.firstOrNull { it.source.id.toString() == selectedSourceId }?.let {
+                                                        MangaSourcePreferencesStore.save(context, it.source.id, updated)
+                                                    }
+                                                },
+                                                label = { Text(option.label) },
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
