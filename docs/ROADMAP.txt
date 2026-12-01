@@ -167,8 +167,9 @@ PHASE 2 — MANGA BROWSING AND READER
 -----------------------------------
 Status: IN PROGRESS — Manga discovery/detail/chapter UI, reader modes and preferences,
 cross-chapter navigation, page preloading, source-header-aware image loading,
-per-source browse filter preferences, persistent progress, and controllable offline
-downloads are implemented. A compatible
+per-source browse filter preferences and app-side controls for Mihon-style select,
+text, checkbox, tri-state, sort, header, and separator filters, persistent progress,
+and controllable offline downloads are implemented. A compatible
 KeiSource/Mihon host runtime and live source registration remain the blocking exit
 criteria; installed extension APKs are not yet executed by KirinBok.
 
@@ -180,10 +181,10 @@ criteria; installed extension APKs are not yet executed by KirinBok.
     views behind the registered-source interface.
 [x] Add Manga detail UI for cover, title, author, artist, description, genres,
     status, and source information.
-[x] Add category/status filter contracts and persist configurable filter
-    selections separately for each Manga source.
-[ ] Map live Mihon/KeiSource category/status filters to the app contract after
-    the compatible host runtime is integrated.
+[x] Add source filter contracts for multi/single select, text, checkbox,
+    tri-state, sort, header, and separator controls; persist selections per source.
+[ ] Convert live Mihon FilterList values to the app filter contract and round-trip
+    selected values after the compatible host runtime is integrated.
 [ ] Verify live global and per-source search against installed Yuzono/Keiyoushi
     extensions after the host runtime is integrated.
 
@@ -232,9 +233,10 @@ Phase 2 exit criteria:
 IMPORTANT RUNTIME BOUNDARY
 The current Yuzono/Keiyoushi extension source format targets KeiSource
 libVersion 1.6. The app-facing Manga contract and registry are not a class loader
-and do not execute installed extension APKs. Category/status filter groups and
-per-source preferences are implemented in KirinBok, but live Mihon FilterList
-mapping remains pending.
+and do not execute installed extension APKs. KirinBok now has app-side controls
+for select, text, checkbox, tri-state, sort, header, and separator filters with
+per-source state persistence. Live Mihon FilterList conversion and state
+round-tripping remain pending until the compatible host runtime is integrated.
 
 Do not add the Keiyoushi Runtime extension as if it were the general source
 loader: it provides optional shared modules for selected extensions. Likewise,
