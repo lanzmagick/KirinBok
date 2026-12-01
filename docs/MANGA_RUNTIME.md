@@ -45,7 +45,7 @@ Mihon's current [ExtensionLoader implementation](https://github.com/mihonapp/mih
 KirinBok currently has:
 - package/install signature verification and a gated Manga source registry;
 - a separate Manga source contract and reader;
-- category/status filter models, per-source filter preference storage and filtered contract methods;
+- app-side filter controls for select, text, checkbox, tri-state, sort, header, and separator values, with per-source preference storage;
 - private offline chapter storage, resumable downloads, page-header-aware image requests and preloading.
 
 KirinBok does **not** yet have the host API/network/class-loading implementation described above. The Manga registry therefore remains empty until a compatible runtime adapter is integrated. No installed third-party Manga source class is currently executed.
